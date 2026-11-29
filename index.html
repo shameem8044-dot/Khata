@@ -155,7 +155,7 @@
     /* Bento Summary Strip */
     .bento-strip {
       display: grid;
-      grid-template-columns: 1.35fr 1fr 1fr;
+      grid-template-columns: 1fr;
       gap: 8px;
       flex-shrink: 0;
     }
@@ -712,12 +712,26 @@
 
     .hisab-topbar {
       display: flex;
+      flex-wrap: nowrap;
       align-items: center;
-      justify-content: space-between;
       gap: 8px;
       padding-top: 10px;
       flex-shrink: 0;
+      width: 100%;
     }
+
+    .hisab-actions-scroll {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex: 1;
+      min-width: 0;
+    }
+    .hisab-actions-scroll::-webkit-scrollbar { display: none; }
+    .hisab-actions-scroll .icon-btn { flex-shrink: 0; white-space: nowrap; }
 
     .hisab-back-btn {
       height: 36px;
@@ -786,14 +800,142 @@
 
     .hisab-balance-card {
       grid-column: span 2;
-      background: linear-gradient(135deg, #f59e0b, #fde047);
-      color: #1c1e26;
-      border-radius: 14px;
-      padding: 12px 14px;
+      width: 100%;
+      background: #ffc107;
+      color: #111111;
+      border-radius: 16px;
+      padding: 12px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.22);
+      gap: 12px;
+      font-family: "Inter", "Segoe UI", Roboto, sans-serif;
+      border: 2px solid #f59e0b;
+    }
+
+    .hisab-balance-title-3d {
+      font-size: clamp(22px, 5.5vw, 28px);
+      font-weight: 900;
+      color: #111111;
+      letter-spacing: -0.02em;
+    }
+
+    .hisab-balance-red {
+      color: #111111 !important;
+      font-family: "Arial Black", "Inter", "Segoe UI", Roboto, sans-serif !important;
+      font-weight: 900 !important;
+      -webkit-text-stroke: 1.8px #111111;
+      paint-order: stroke fill;
+      font-size: clamp(40px, 10.5vw, 54px) !important;
+      line-height: 1;
+      letter-spacing: 0.01em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .custom-stmt-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      flex-shrink: 0;
+    }
+
+    .stmt-date-input {
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 0 8px;
+      font-size: 12px;
+      font-weight: 700;
+      flex: 1 1 115px;
+      min-width: 0;
+    }
+
+    .opening-banner {
+      background: rgba(125, 211, 252, 0.12);
+      border: 1px solid rgba(125, 211, 252, 0.4);
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .final-banner {
+      background: rgba(253, 224, 71, 0.14);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--yellow);
+    }
+
+    .thermal-paper {
+      background: #ffffff;
+      color: #000000;
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto;
+      padding: 14px 12px;
+      border-radius: 8px;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 900;
+      font-size: 12px;
+      line-height: 1.35;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .thermal-paper table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0;
+    }
+
+    .thermal-paper th, .thermal-paper td {
+      padding: 3px 2px;
+      border-bottom: 1px dashed #9ca3af;
+      font-weight: 900;
+      font-size: 11px;
+    }
+
+    .thermal-paper th:last-child, .thermal-paper td:last-child {
+      text-align: right;
+    }
+
+    .party-photo-img {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #thermalStatementPaper, #thermalStatementPaper * { visibility: visible !important; }
+      #thermalStatementPaper {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 80mm;
+        max-width: 80mm;
+        box-shadow: none;
+        padding: 4mm;
+      }
     }
 
     .hisab-scroll {
@@ -1192,6 +1334,9 @@
         </div>
       </div>
       <div class="topbar-actions">
+        <button class="icon-btn primary" id="addCustomerBtn" title="Add New Customer">
+          <span>+ Customer</span>
+        </button>
         <button class="icon-btn accent" id="newEntryBtn" title="New Udhar / Jama">
           <span>+ Entry</span>
         </button>
@@ -1211,20 +1356,12 @@
 
     <!-- Bento Summary Banner -->
     <section class="bento-strip">
-      <div class="bento-card bento-yellow">
-        <div class="bento-label">Net Baki Lena (Udhar)</div>
-        <div class="bento-val" id="netUdharVal">₹0</div>
-        <div class="bento-sub" id="netPartiesSub">0 active parties</div>
-      </div>
-      <div class="bento-card bento-orange">
-        <div class="bento-label">Total Udhar Diya</div>
-        <div class="bento-val" id="totalUdharVal">₹0</div>
-        <div class="bento-sub" id="dayUdharSub">Today: ₹0</div>
-      </div>
-      <div class="bento-card bento-lime">
-        <div class="bento-label">Total Jama Aaya</div>
-        <div class="bento-val" id="totalJamaVal">₹0</div>
-        <div class="bento-sub" id="dayJamaSub">Today: ₹0</div>
+      <div class="bento-card bento-yellow" style="flex-direction:row; align-items:center;">
+        <div>
+          <div class="bento-label">Net Baki Lena (Udhar)</div>
+          <div class="bento-sub" id="netPartiesSub">0 active parties</div>
+        </div>
+        <div class="bento-val" style="font-size:24px;" id="netUdharVal">₹0</div>
       </div>
     </section>
 
@@ -1266,23 +1403,39 @@
   <!-- Full-Screen Customer Hisab Sheet Page -->
   <div class="hisab-page" id="hisabPage">
     <header class="hisab-topbar">
-      <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-        <button class="hisab-back-btn" id="hisabBackBtn">&larr; Back</button>
-        <div style="min-width:0;">
-          <div style="font-size:14px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="hisabTopName">Customer</div>
-        </div>
-      </div>
-      <div class="topbar-actions">
+      <button class="hisab-back-btn" id="hisabBackBtn">&larr; Back</button>
+      <div class="hisab-actions-scroll">
         <button class="icon-btn accent" id="hisabAddBtn">+ Entry</button>
-        <button class="icon-btn" id="hisabWaBtn" style="color:var(--lime);">WhatsApp</button>
+        <button class="icon-btn" id="toggleStmtBtn" title="Custom Statement Date Range" style="color:var(--lavender); width:38px; padding:0; justify-content:center;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </button>
+        <button class="icon-btn" id="hisabPrintBtn" style="color:var(--cyan);">3" Print</button>
+        <button class="icon-btn" id="hisabWaBtn" title="WhatsApp Share (JPEG)" style="color:var(--lime); width:38px; padding:0; justify-content:center;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        </button>
         <button class="icon-btn primary" id="hisabClearBtn">Clear Hisab</button>
       </div>
     </header>
 
     <div class="hisab-header-info">
       <div class="hisab-sheet-tag">Customer Hisab Sheet</div>
-      <div class="hisab-customer-title" id="hisabCustomerTitle">Customer Name</div>
-      <div class="hisab-meta-sub" id="hisabMetaSub">Date: 29-11-2026</div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div id="hisabHeaderAvatar"></div>
+        <div>
+          <div class="hisab-customer-title" id="hisabCustomerTitle">Customer Name</div>
+          <div class="hisab-meta-sub" id="hisabMetaSub">Date: 29-11-2026</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Statement Date Range Bar (toggled by Statement icon) -->
+    <div class="custom-stmt-bar" id="customStmtBar" style="display:none;">
+      <span style="font-size:11px; font-weight:800; color:var(--cyan); text-transform:uppercase;">Statement:</span>
+      <input type="date" class="stmt-date-input" id="stmtFromDate" title="From Date" />
+      <span style="font-size:11px; color:var(--text-muted); font-weight:800;">to</span>
+      <input type="date" class="stmt-date-input" id="stmtToDate" title="To Date" />
+      <button type="button" class="icon-btn primary" id="applyStmtBtn" style="height:32px; padding:0 10px;">Apply</button>
+      <button type="button" class="icon-btn" id="resetStmtBtn" style="height:32px; padding:0 9px;">All</button>
     </div>
 
     <section class="hisab-summary-grid">
@@ -1295,15 +1448,17 @@
         <div class="bento-val" style="color:var(--lime);" id="hisabTotalPayment">₹0</div>
       </div>
       <div class="hisab-balance-card">
-        <div>
-          <div class="bento-label" style="opacity:0.85;">Balance</div>
-          <div class="bento-val" id="hisabBalanceVal">₹0</div>
-        </div>
-        <div style="font-size:12px; font-weight:800;" id="hisabBalanceStatus">Baki Lena</div>
+        <div class="hisab-balance-title-3d">Balance</div>
+        <div class="bento-val hisab-balance-red" id="hisabBalanceVal">₹0</div>
+        <span id="hisabBalanceStatus" style="display:none;"></span>
       </div>
     </section>
 
     <main class="hisab-scroll" id="hisabScroll">
+      <div class="opening-banner" id="stmtOpeningBanner" style="display:none;">
+        <span id="stmtOpeningLabel">Opening Balance (Before Date)</span>
+        <span id="stmtOpeningVal">₹0</span>
+      </div>
       <div>
         <div class="hisab-section-title">1. Bill Table</div>
         <div class="hisab-table-wrap">
@@ -1346,6 +1501,10 @@
             </tfoot>
           </table>
         </div>
+      </div>
+      <div class="final-banner" id="stmtFinalBanner" style="display:none;">
+        <span id="stmtFinalLabel">Final Balance</span>
+        <span id="stmtFinalVal" style="color:#f87171;">₹0</span>
       </div>
     </main>
   </div>
@@ -1482,6 +1641,131 @@
     </div>
   </div>
 
+  <!-- Add Customer Modal -->
+  <div class="modal-backdrop" id="addCustomerModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">Add New Customer</div>
+        <button class="close-btn" id="closeAddCustomerModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:11px; font-weight:800; color:var(--lime); text-transform:uppercase;">Quick Import (WhatsApp / Contacts)</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <button type="button" class="icon-btn" id="pickWaContactBtn" style="justify-content:center; color:var(--lime); height:36px;">Phone / WA Contact</button>
+            <label class="icon-btn" for="importVcfInput" style="justify-content:center; color:var(--cyan); height:36px; cursor:pointer; margin:0;">Import .VCF Card</label>
+            <input type="file" id="importVcfInput" accept=".vcf,text/vcard" style="display:none;" />
+          </div>
+          <div style="font-size:11px; color:var(--text-muted);">Auto-fills Name, Mobile No &amp; Photo (when available in contact/vCard).</div>
+        </div>
+        <div>
+          <label class="form-label" for="custNameInput">Customer Name *</label>
+          <input type="text" class="text-input" id="custNameInput" placeholder="e.g. Azhar Garments" />
+        </div>
+        <div>
+          <label class="form-label" for="custPhoneInput">Phone No (Optional)</label>
+          <input type="tel" class="text-input" id="custPhoneInput" placeholder="e.g. 98110xxxxx" />
+        </div>
+        <div>
+          <label class="form-label" for="custOpeningInput">Opening Balance (₹ Optional)</label>
+          <input type="number" inputmode="numeric" class="text-input" id="custOpeningInput" placeholder="0" />
+        </div>
+        <div>
+          <label class="form-label" for="custPhotoInput">Photo (Optional)</label>
+          <input type="file" id="custPhotoInput" accept="image/*" class="text-input" style="padding-top:8px;" />
+          <div id="custPhotoPreviewWrap" style="margin-top:6px; display:none; align-items:center; gap:8px;">
+            <img id="custPhotoPreviewImg" class="party-photo-img" alt="Customer preview" />
+            <span style="font-size:12px; color:var(--lime); font-weight:700;">Photo ready</span>
+          </div>
+        </div>
+        <button type="button" class="icon-btn primary" id="saveCustomerBtn" style="justify-content:center; height:44px; font-size:14px;">Save Customer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Entry Action Choice Modal (after PIN) -->
+  <div class="modal-backdrop" id="entryActionModal">
+    <div class="modal-sheet" style="max-width:360px;">
+      <div class="modal-head">
+        <div class="modal-title">Choose Action</div>
+        <button class="close-btn" id="closeEntryActionModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:13px; color:var(--text-muted);" id="entryActionSummary">PIN verified. Edit or Remove this entry?</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="icon-btn primary" id="chooseEditEntryBtn" style="justify-content:center; height:42px;">Edit Entry</button>
+          <button type="button" class="icon-btn" id="chooseRemoveEntryBtn" style="justify-content:center; height:42px; color:var(--danger); border-color:var(--danger);">Remove</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Entry Modal -->
+  <div class="modal-backdrop" id="editEntryModal">
+    <div class="modal-sheet" style="max-width:420px;">
+      <div class="modal-head">
+        <div class="modal-title">Edit Entry</div>
+        <button class="close-btn" id="closeEditEntryModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label class="form-label" for="editEntryType">Type</label>
+          <select id="editEntryType" class="text-input">
+            <option value="udhar">Bill / Udhar Diya</option>
+            <option value="jama">Payment / Jama Aaya</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="editEntryDate">Date</label>
+          <input type="date" id="editEntryDate" class="text-input" />
+        </div>
+        <div>
+          <label class="form-label" for="editEntryNote">Bill No / Detail</label>
+          <input type="text" id="editEntryNote" class="text-input" />
+        </div>
+        <div>
+          <label class="form-label" for="editEntryAmount">Amount (₹)</label>
+          <input type="number" inputmode="numeric" id="editEntryAmount" class="text-input" />
+        </div>
+        <button type="button" class="icon-btn primary" id="saveEditedEntryBtn" style="justify-content:center; height:44px;">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp JPEG Statement Modal -->
+  <div class="modal-backdrop" id="waJpegModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">Khata Statement (High Quality JPEG)</div>
+        <button class="close-btn" id="closeWaJpegModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <img id="waJpegPreviewImg" style="width:100%; border-radius:10px; border:1px solid var(--border);" alt="Statement JPEG" />
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="icon-btn primary" id="shareJpegNativeBtn" style="justify-content:center; height:42px;">Share to WhatsApp</button>
+          <button type="button" class="icon-btn accent" id="downloadJpegBtn" style="justify-content:center; height:42px;">Download JPEG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3-Inch Bluetooth Thermal Print Preview Modal -->
+  <div class="modal-backdrop" id="thermalPreviewModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">3" Thermal Printer Preview (80mm)</div>
+        <button class="close-btn" id="closeThermalModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="thermal-paper" id="thermalStatementPaper"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="icon-btn primary" id="btPrintBtn" style="justify-content:center; height:42px;">BT Print (80mm)</button>
+          <button type="button" class="icon-btn" id="browserPrintBtn" style="justify-content:center; height:42px; color:var(--cyan);">System Print</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1584,12 +1868,18 @@
       let searchQuery = '';
       let khataFilter = 'all';
       let activePartyModalName = null;
+      let stmtFromDate = '';
+      let stmtToDate = '';
+      let tempCustomerPhoto = '';
+      let lastGeneratedJpegBlob = null;
+      let lastGeneratedJpegName = 'statement.jpg';
 
-      // Smart Keypad state
-      let kpMode = 'udhar';
+      // Smart Keypad state (Default = Payment Jama)
+      let kpMode = 'jama';
       let kpBoxes = [''];
       let kpActiveBox = 0;
       let pendingPinAction = null;
+      let pendingEntryIdForAction = null;
 
       function loadState() {
         try {
@@ -1600,13 +1890,16 @@
               return {
                 shopName: parsed.shopName || 'Addis Jeans',
                 pin: parsed.pin || '1234',
+                customers: parsed.customers || {},
                 entries: parsed.entries,
                 clearedBatches: Array.isArray(parsed.clearedBatches) ? parsed.clearedBatches : []
               };
             }
           }
         } catch (e) {}
-        return createSampleState();
+        const sample = createSampleState();
+        sample.customers = {};
+        return sample;
       }
 
       function saveState() {
@@ -1625,10 +1918,18 @@
 
       function computePartySummaries() {
         const map = {};
+        const custMap = state.customers || {};
+        Object.keys(custMap).forEach((name) => {
+          const clean = name.trim();
+          if (clean && !map[clean]) {
+            map[clean] = { party: clean, udhar: 0, jama: 0, net: 0, lastDate: todayIso(), count: 0, phone: custMap[name].phone || '', photo: custMap[name].photo || '' };
+          }
+        });
         state.entries.forEach((e) => {
           const name = e.party.trim();
           if (!map[name]) {
-            map[name] = { party: name, udhar: 0, jama: 0, net: 0, lastDate: e.date, count: 0 };
+            const meta = custMap[name] || {};
+            map[name] = { party: name, udhar: 0, jama: 0, net: 0, lastDate: e.date, count: 0, phone: meta.phone || '', photo: meta.photo || '' };
           }
           if (e.type === 'udhar') map[name].udhar += Number(e.amount) || 0;
           else map[name].jama += Number(e.amount) || 0;
@@ -1667,10 +1968,6 @@
 
         document.getElementById('netUdharVal').textContent = formatINR(netUdhar);
         document.getElementById('netPartiesSub').textContent = `${dueParties} parties baki • ${parties.length} total`;
-        document.getElementById('totalUdharVal').textContent = formatINR(totalUdhar);
-        document.getElementById('dayUdharSub').textContent = `${formatDDMMYYYY(selectedDate)}: ${formatINR(dayUdhar)}`;
-        document.getElementById('totalJamaVal').textContent = formatINR(totalJama);
-        document.getElementById('dayJamaSub').textContent = `${formatDDMMYYYY(selectedDate)}: ${formatINR(dayJama)}`;
 
         const dayEntriesCount = getDaybookEntries().length;
         document.getElementById('countKhata').textContent = parties.length;
@@ -1723,30 +2020,19 @@
           const initials = p.party.split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase() || 'P';
           const isDue = p.net > 0;
           const balClass = isDue ? 'bal-due' : 'bal-clear';
-          const statusText = isDue ? 'Baki Lena' : (p.net < 0 ? 'Advance Jama' : 'Settled');
+          const avatarHtml = p.photo
+            ? `<img src="${escapeAttr(p.photo)}" class="party-photo-img" alt="${escapeAttr(p.party)}" />`
+            : `<div class="party-avatar">${escapeHtml(initials)}</div>`;
           return `
-            <div class="party-card">
-              <div class="party-info" data-open-party="${escapeAttr(p.party)}">
+            <div class="party-card" data-open-party="${escapeAttr(p.party)}" style="cursor:pointer;">
+              <div class="party-info">
                 <div class="party-name-row">
-                  <div class="party-avatar">${escapeHtml(initials)}</div>
-                  <div style="min-width:0;">
-                    <div class="party-name">${escapeHtml(p.party)}</div>
-                    <div class="party-meta">
-                      <span>Last: ${formatDDMMYYYY(p.lastDate)}</span>
-                      <span>•</span>
-                      <span>${p.count} entries</span>
-                      <span>•</span>
-                      <span>${statusText}</span>
-                    </div>
-                  </div>
+                  ${avatarHtml}
+                  <div class="party-name">${escapeHtml(p.party)}</div>
                 </div>
               </div>
               <div class="party-actions">
-                <div class="bal-pill ${balClass}" data-open-party="${escapeAttr(p.party)}">${formatINR(Math.abs(p.net))}</div>
-                <button class="wa-btn" title="Copy WhatsApp Reminder" data-wa-party="${escapeAttr(p.party)}" data-wa-net="${p.net}">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                </button>
-                <button class="quick-plus-btn" title="Quick Add Payment" data-quick-party="${escapeAttr(p.party)}">+</button>
+                <div class="bal-pill ${balClass}">${formatINR(p.net)}</div>
               </div>
             </div>
           `;
@@ -1825,33 +2111,80 @@
 
       function closeHisabPage() {
         activePartyModalName = null;
+        stmtFromDate = '';
+        stmtToDate = '';
+        document.getElementById('stmtFromDate').value = '';
+        document.getElementById('stmtToDate').value = '';
+        document.getElementById('customStmtBar').style.display = 'none';
         document.getElementById('hisabPage').classList.remove('open');
         document.getElementById('appShell').classList.remove('hidden');
       }
 
+      function getStatementData(partyName) {
+        const allEntries = state.entries.filter((e) => e.party === partyName);
+        const isCustom = Boolean(stmtFromDate || stmtToDate);
+        let openingBalance = 0;
+        let filtered = allEntries;
+
+        if (stmtFromDate) {
+          allEntries.forEach((e) => {
+            if (e.date < stmtFromDate) {
+              openingBalance += (e.type === 'udhar' ? 1 : -1) * (Number(e.amount) || 0);
+            }
+          });
+          filtered = filtered.filter((e) => e.date >= stmtFromDate);
+        }
+        if (stmtToDate) {
+          filtered = filtered.filter((e) => e.date <= stmtToDate);
+        }
+
+        const bills = filtered.filter((e) => e.type === 'udhar').sort((a, b) => a.date.localeCompare(b.date));
+        const payments = filtered.filter((e) => e.type === 'jama').sort((a, b) => a.date.localeCompare(b.date));
+        const totalBill = bills.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+        const totalPayment = payments.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+        const finalBalance = openingBalance + totalBill - totalPayment;
+        return { allEntries, isCustom, openingBalance, bills, payments, totalBill, totalPayment, finalBalance };
+      }
+
       function renderPartyModal(partyName) {
         activePartyModalName = partyName;
-        const entries = state.entries.filter((e) => e.party === partyName);
-        if (!entries.length) {
+        const custMeta = (state.customers && state.customers[partyName]) || {};
+        const data = getStatementData(partyName);
+        if (!data.allEntries.length && !(state.customers && state.customers[partyName])) {
           closeHisabPage();
           return;
         }
 
-        const bills = entries.filter((e) => e.type === 'udhar').sort((a, b) => a.date.localeCompare(b.date));
-        const payments = entries.filter((e) => e.type === 'jama').sort((a, b) => a.date.localeCompare(b.date));
+        const { isCustom, openingBalance, bills, payments, totalBill, totalPayment, finalBalance } = data;
 
-        const totalBill = bills.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-        const totalPayment = payments.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-        const balance = totalBill - totalPayment;
 
-        document.getElementById('hisabTopName').textContent = partyName;
         document.getElementById('hisabCustomerTitle').textContent = partyName;
-        document.getElementById('hisabMetaSub').textContent = `Date: ${formatDDMMYYYY(todayIso())} • By: ${state.shopName}`;
+        const periodLabel = isCustom
+          ? `Period: ${stmtFromDate ? formatDDMMYY(stmtFromDate) : 'Start'} to ${stmtToDate ? formatDDMMYY(stmtToDate) : 'Today'}`
+          : `Date: ${formatDDMMYYYY(todayIso())}`;
+        document.getElementById('hisabMetaSub').textContent = `${periodLabel}${custMeta.phone ? ' • ' + custMeta.phone : ''} • ${state.shopName}`;
+
+        const avatarEl = document.getElementById('hisabHeaderAvatar');
+        avatarEl.innerHTML = custMeta.photo ? `<img src="${escapeAttr(custMeta.photo)}" class="party-photo-img" alt="${escapeAttr(partyName)}" />` : '';
+
+        const openBanner = document.getElementById('stmtOpeningBanner');
+        const finalBanner = document.getElementById('stmtFinalBanner');
+        if (isCustom && stmtFromDate) {
+          openBanner.style.display = 'flex';
+          document.getElementById('stmtOpeningLabel').textContent = `Opening Balance (Before ${formatDDMMYY(stmtFromDate)})`;
+          document.getElementById('stmtOpeningVal').textContent = formatINR(openingBalance);
+          finalBanner.style.display = 'flex';
+          document.getElementById('stmtFinalLabel').textContent = `Final Balance (${stmtToDate ? 'as of ' + formatDDMMYY(stmtToDate) : 'Closing'})`;
+          document.getElementById('stmtFinalVal').textContent = formatINR(finalBalance);
+        } else {
+          openBanner.style.display = 'none';
+          finalBanner.style.display = 'none';
+        }
 
         document.getElementById('hisabTotalBill').textContent = formatINR(totalBill);
         document.getElementById('hisabTotalPayment').textContent = formatINR(totalPayment);
-        document.getElementById('hisabBalanceVal').textContent = formatINR(balance);
-        document.getElementById('hisabBalanceStatus').textContent = balance > 0 ? 'Baki Lena' : (balance < 0 ? 'Advance Jama' : 'Settled');
+        document.getElementById('hisabBalanceVal').textContent = String(Math.round(finalBalance));
+        document.getElementById('hisabBalanceStatus').textContent = finalBalance > 0 ? 'Baki Lena' : (finalBalance < 0 ? 'Advance Jama' : 'Settled');
 
         const billTbody = document.getElementById('hisabBillTbody');
         if (!bills.length) {
@@ -1900,7 +2233,7 @@
         document.getElementById('entryPartyInput').value = prefillParty || '';
         document.getElementById('entryNoteInput').value = '';
         document.querySelectorAll('.qtag').forEach((q) => q.classList.remove('active'));
-        kpMode = 'udhar';
+        kpMode = 'jama';
         kpBoxes = [''];
         kpActiveBox = 0;
         updateModeButtons();
@@ -2212,10 +2545,18 @@
         const delBtn = e.target.closest('[data-del-entry]');
         if (delBtn) {
           const id = delBtn.dataset.delEntry;
-          state.entries = state.entries.filter((item) => item.id !== id);
-          saveState();
-          renderAll();
-          showToast('Entry deleted');
+          if (e.currentTarget && e.currentTarget.id === 'hisabScroll') {
+            pendingEntryIdForAction = id;
+            pendingPinAction = 'ENTRY_ACTION';
+            document.getElementById('pinModalDesc').textContent = 'Enter PIN to Edit or Remove this entry.';
+            document.getElementById('pinVerifyInput').value = '';
+            openModal('pinModal');
+          } else {
+            state.entries = state.entries.filter((item) => item.id !== id);
+            saveState();
+            renderAll();
+            showToast('Entry deleted');
+          }
           return;
         }
         const checkEl = e.target.closest('[data-toggle-check]');
@@ -2250,14 +2591,423 @@
       document.getElementById('hisabAddBtn').addEventListener('click', () => {
         if (activePartyModalName) openEntryModal(activePartyModalName);
       });
+      function buildStatementCanvas(partyName, scale) {
+        const data = getStatementData(partyName);
+        const width = 620 * scale;
+        const rowH = 34 * scale;
+        const pad = 24 * scale;
+        const totalRows = Math.max(1, data.bills.length) + Math.max(1, data.payments.length);
+        const height = (340 + (data.isCustom && stmtFromDate ? 80 : 0) + totalRows * 34 + 120) * scale;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+
+        let y = 36 * scale;
+        ctx.fillStyle = '#111827';
+        ctx.font = `900 ${24 * scale}px Inter, sans-serif`;
+        ctx.fillText(state.shopName.toUpperCase(), pad, y);
+        y += 24 * scale;
+
+        ctx.fillStyle = '#4b5563';
+        ctx.font = `700 ${14 * scale}px Inter, sans-serif`;
+        ctx.fillText(`Khata Statement: ${partyName}`, pad, y);
+        y += 20 * scale;
+        const periodTxt = data.isCustom
+          ? `Period: ${stmtFromDate ? formatDDMMYY(stmtFromDate) : 'Start'} to ${stmtToDate ? formatDDMMYY(stmtToDate) : 'Today'}`
+          : `Date: ${formatDDMMYYYY(todayIso())}`;
+        ctx.fillText(periodTxt, pad, y);
+        y += 22 * scale;
+
+        // Summary boxes
+        const boxW = (width - pad * 2 - 12 * scale) / 2;
+        ctx.fillStyle = '#fff7ed';
+        ctx.fillRect(pad, y, boxW, 56 * scale);
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 2 * scale;
+        ctx.strokeRect(pad, y, boxW, 56 * scale);
+        ctx.fillStyle = '#9a3412';
+        ctx.font = `700 ${11 * scale}px Inter, sans-serif`;
+        ctx.fillText('TOTAL BILL', pad + 10 * scale, y + 20 * scale);
+        ctx.font = `900 ${18 * scale}px Inter, sans-serif`;
+        ctx.fillText(formatINR(data.totalBill), pad + 10 * scale, y + 44 * scale);
+
+        const x2 = pad + boxW + 12 * scale;
+        ctx.fillStyle = '#f0fdf4';
+        ctx.fillRect(x2, y, boxW, 56 * scale);
+        ctx.strokeStyle = '#22c55e';
+        ctx.strokeRect(x2, y, boxW, 56 * scale);
+        ctx.fillStyle = '#166534';
+        ctx.font = `700 ${11 * scale}px Inter, sans-serif`;
+        ctx.fillText('TOTAL PAYMENT', x2 + 10 * scale, y + 20 * scale);
+        ctx.font = `900 ${18 * scale}px Inter, sans-serif`;
+        ctx.fillText(formatINR(data.totalPayment), x2 + 10 * scale, y + 44 * scale);
+        y += 68 * scale;
+
+        // Bold Red Balance Box
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(pad, y, width - pad * 2, 54 * scale);
+        ctx.strokeStyle = '#eab308';
+        ctx.strokeRect(pad, y, width - pad * 2, 54 * scale);
+        ctx.fillStyle = '#111827';
+        ctx.font = `800 ${13 * scale}px Inter, sans-serif`;
+        ctx.fillText('FINAL BALANCE', pad + 12 * scale, y + 32 * scale);
+        ctx.fillStyle = '#dc2626';
+        ctx.font = `900 ${24 * scale}px Inter, sans-serif`;
+        ctx.textAlign = 'right';
+        ctx.fillText(formatINR(data.finalBalance), width - pad - 12 * scale, y + 35 * scale);
+        ctx.textAlign = 'left';
+        y += 72 * scale;
+
+        if (data.isCustom && stmtFromDate) {
+          ctx.fillStyle = '#e0f2fe';
+          ctx.fillRect(pad, y, width - pad * 2, 34 * scale);
+          ctx.fillStyle = '#0369a1';
+          ctx.font = `800 ${13 * scale}px Inter, sans-serif`;
+          ctx.fillText(`Opening Balance (Before ${formatDDMMYY(stmtFromDate)}): ${formatINR(data.openingBalance)}`, pad + 10 * scale, y + 22 * scale);
+          y += 46 * scale;
+        }
+
+        function drawTable(title, col2Label, col3Label, rows, totalVal, colorHex) {
+          ctx.fillStyle = '#111827';
+          ctx.font = `900 ${13 * scale}px Inter, sans-serif`;
+          ctx.fillText(title, pad, y);
+          y += 10 * scale;
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(pad, y, width - pad * 2, 30 * scale);
+          ctx.fillStyle = '#111827';
+          ctx.font = `900 ${12 * scale}px Inter, sans-serif`;
+          ctx.fillText('DATE', pad + 10 * scale, y + 20 * scale);
+          ctx.fillText(col2Label, pad + 130 * scale, y + 20 * scale);
+          ctx.textAlign = 'right';
+          ctx.fillText(col3Label, width - pad - 10 * scale, y + 20 * scale);
+          ctx.textAlign = 'left';
+          y += 30 * scale;
+
+          const items = rows.length ? rows : [{ date: todayIso(), note: 'No entries', amount: 0 }];
+          items.forEach((r, idx) => {
+            ctx.fillStyle = idx % 2 === 0 ? '#f9fafb' : '#ffffff';
+            ctx.fillRect(pad, y, width - pad * 2, rowH);
+            ctx.fillStyle = '#111827';
+            ctx.font = `700 ${12 * scale}px Inter, sans-serif`;
+            ctx.fillText(formatDDMMYY(r.date), pad + 10 * scale, y + 22 * scale);
+            ctx.fillText(String(r.note || '-').slice(0, 28), pad + 130 * scale, y + 22 * scale);
+            ctx.fillStyle = colorHex;
+            ctx.textAlign = 'right';
+            ctx.fillText(formatINR(r.amount), width - pad - 10 * scale, y + 22 * scale);
+            ctx.textAlign = 'left';
+            y += rowH;
+          });
+
+          ctx.fillStyle = '#1f2937';
+          ctx.fillRect(pad, y, width - pad * 2, 32 * scale);
+          ctx.fillStyle = '#fde047';
+          ctx.font = `900 ${13 * scale}px Inter, sans-serif`;
+          ctx.fillText('TOTAL', pad + 10 * scale, y + 21 * scale);
+          ctx.textAlign = 'right';
+          ctx.fillText(formatINR(totalVal), width - pad - 10 * scale, y + 21 * scale);
+          ctx.textAlign = 'left';
+          y += 50 * scale;
+        }
+
+        drawTable('1. BILL TABLE', 'BILL NO', 'BILL AMOUNT', data.bills, data.totalBill, '#ea580c');
+        drawTable('2. PAYMENT TABLE', 'DETAIL', 'PAYMENT', data.payments, data.totalPayment, '#16a34a');
+        return canvas;
+      }
+
       document.getElementById('hisabWaBtn').addEventListener('click', () => {
         if (!activePartyModalName) return;
-        const entries = state.entries.filter((e) => e.party === activePartyModalName);
-        const totalBill = entries.filter((e) => e.type === 'udhar').reduce((a, e) => a + (Number(e.amount) || 0), 0);
-        const totalPay = entries.filter((e) => e.type === 'jama').reduce((a, e) => a + (Number(e.amount) || 0), 0);
-        const bal = totalBill - totalPay;
-        const msg = `Namaste ${activePartyModalName} ji, ${state.shopName} Hisab (${formatDDMMYYYY(todayIso())}): Total Bill ${formatINR(totalBill)}, Total Payment ${formatINR(totalPay)}, Balance ${formatINR(bal)}.`;
-        copyText(msg);
+        const canvas = buildStatementCanvas(activePartyModalName, 2);
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          lastGeneratedJpegBlob = blob;
+          lastGeneratedJpegName = `${activePartyModalName.replace(/\s+/g, '_')}_Khata_${formatDDMMYY(todayIso())}.jpg`;
+          document.getElementById('waJpegPreviewImg').src = URL.createObjectURL(blob);
+          openModal('waJpegModal');
+        }, 'image/jpeg', 0.95);
+      });
+
+      document.getElementById('shareJpegNativeBtn').addEventListener('click', () => {
+        if (!lastGeneratedJpegBlob) return;
+        const file = new File([lastGeneratedJpegBlob], lastGeneratedJpegName, { type: 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: `${activePartyModalName} Khata Statement` }).catch(() => {});
+        } else {
+          showToast('Use Download JPEG to send on WhatsApp');
+        }
+      });
+
+      document.getElementById('downloadJpegBtn').addEventListener('click', () => {
+        if (!lastGeneratedJpegBlob) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(lastGeneratedJpegBlob);
+        a.download = lastGeneratedJpegName;
+        a.click();
+        showToast('High quality JPEG downloaded');
+      });
+
+      // 3-Inch (80mm) Bluetooth Thermal Preview & Print
+      document.getElementById('hisabPrintBtn').addEventListener('click', () => {
+        if (!activePartyModalName) return;
+        const data = getStatementData(activePartyModalName);
+        const paper = document.getElementById('thermalStatementPaper');
+        const periodTxt = data.isCustom
+          ? `${stmtFromDate ? formatDDMMYY(stmtFromDate) : 'Start'} to ${stmtToDate ? formatDDMMYY(stmtToDate) : 'Today'}`
+          : formatDDMMYYYY(todayIso());
+
+        paper.innerHTML = `
+          <div style="text-align:center; border-bottom:2px solid #000; padding-bottom:6px; margin-bottom:6px;">
+            <div style="font-size:16px;">${escapeHtml(state.shopName.toUpperCase())}</div>
+            <div style="font-size:12px;">KHATA STATEMENT (80mm)</div>
+          </div>
+          <div>Party: ${escapeHtml(activePartyModalName)}</div>
+          <div>Date: ${periodTxt}</div>
+          ${data.isCustom && stmtFromDate ? `<div>Opening Bal: ${formatINR(data.openingBalance)}</div>` : ''}
+          <div style="margin-top:6px; border-top:1px dashed #000; padding-top:4px;">1. BILLS</div>
+          <table>
+            <thead><tr><th>Date</th><th>Bill</th><th>Amt</th></tr></thead>
+            <tbody>
+              ${(data.bills.length ? data.bills : []).map((b, i) => `<tr><td>${formatDDMMYY(b.date)}</td><td>${escapeHtml(b.note || ('#' + (i + 1)))}</td><td>${formatINR(b.amount)}</td></tr>`).join('') || '<tr><td colspan="3">No Bills</td></tr>'}
+            </tbody>
+            <tfoot><tr><td colspan="2">Total Bill</td><td>${formatINR(data.totalBill)}</td></tr></tfoot>
+          </table>
+          <div style="margin-top:6px;">2. PAYMENTS</div>
+          <table>
+            <thead><tr><th>Date</th><th>Detail</th><th>Amt</th></tr></thead>
+            <tbody>
+              ${(data.payments.length ? data.payments : []).map((p) => `<tr><td>${formatDDMMYY(p.date)}</td><td>${escapeHtml(p.note || 'Pay')}</td><td>${formatINR(p.amount)}</td></tr>`).join('') || '<tr><td colspan="3">No Payments</td></tr>'}
+            </tbody>
+            <tfoot><tr><td colspan="2">Total Payment</td><td>${formatINR(data.totalPayment)}</td></tr></tfoot>
+          </table>
+          <div style="border-top:2px solid #000; margin-top:6px; padding-top:6px; display:flex; justify-content:space-between; font-size:14px;">
+            <span>FINAL BALANCE:</span>
+            <span>${formatINR(data.finalBalance)}</span>
+          </div>
+        `;
+        openModal('thermalPreviewModal');
+      });
+
+      document.getElementById('browserPrintBtn').addEventListener('click', () => {
+        window.print();
+      });
+
+      document.getElementById('btPrintBtn').addEventListener('click', async () => {
+        if (!navigator.bluetooth) {
+          showToast('Web Bluetooth not available here — use System Print');
+          return;
+        }
+        try {
+          const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb'] });
+          const server = await device.gatt.connect();
+          const service = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb');
+          const chars = await service.getCharacteristics();
+          const writeChar = chars.find((c) => c.properties.write || c.properties.writeWithoutResponse);
+          if (!writeChar) {
+            showToast('No writable BT characteristic found');
+            return;
+          }
+          const canvas = buildStatementCanvas(activePartyModalName, 1);
+          const w = 576;
+          const h = Math.round((canvas.height * w) / canvas.width);
+          const off = document.createElement('canvas');
+          off.width = w;
+          off.height = h;
+          const octx = off.getContext('2d');
+          octx.fillStyle = '#fff';
+          octx.fillRect(0, 0, w, h);
+          octx.drawImage(canvas, 0, 0, w, h);
+          const img = octx.getImageData(0, 0, w, h).data;
+          const bytesPerRow = w / 8;
+          const header = new Uint8Array([0x1d, 0x76, 0x30, 0x00, bytesPerRow & 0xff, (bytesPerRow >> 8) & 0xff, h & 0xff, (h >> 8) & 0xff]);
+          const raster = new Uint8Array(bytesPerRow * h);
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const i = (y * w + x) * 4;
+              const lum = 0.299 * img[i] + 0.587 * img[i + 1] + 0.114 * img[i + 2];
+              if (lum < 185) raster[y * bytesPerRow + (x >> 3)] |= (0x80 >> (x & 7));
+            }
+          }
+          const payload = new Uint8Array(header.length + raster.length + 3);
+          payload.set(header, 0);
+          payload.set(raster, header.length);
+          payload.set([0x0a, 0x0a, 0x0a], header.length + raster.length);
+          for (let offset = 0; offset < payload.length; offset += 180) {
+            await writeChar.writeValue(payload.slice(offset, offset + 180));
+          }
+          showToast('Printed on 3" Bluetooth Printer');
+        } catch (err) {
+          showToast('BT Print cancelled or unavailable');
+        }
+      });
+
+      // Custom Statement Date Range & Add Customer & Edit/Remove Handlers
+      document.getElementById('toggleStmtBtn').addEventListener('click', () => {
+        const bar = document.getElementById('customStmtBar');
+        bar.style.display = bar.style.display === 'none' ? 'flex' : 'none';
+      });
+
+      document.getElementById('applyStmtBtn').addEventListener('click', () => {
+        stmtFromDate = document.getElementById('stmtFromDate').value;
+        stmtToDate = document.getElementById('stmtToDate').value;
+        if (activePartyModalName) renderPartyModal(activePartyModalName);
+      });
+
+      document.getElementById('resetStmtBtn').addEventListener('click', () => {
+        stmtFromDate = '';
+        stmtToDate = '';
+        document.getElementById('stmtFromDate').value = '';
+        document.getElementById('stmtToDate').value = '';
+        if (activePartyModalName) renderPartyModal(activePartyModalName);
+      });
+
+      document.getElementById('addCustomerBtn').addEventListener('click', () => {
+        document.getElementById('custNameInput').value = '';
+        document.getElementById('custPhoneInput').value = '';
+        document.getElementById('custOpeningInput').value = '';
+        document.getElementById('custPhotoInput').value = '';
+        tempCustomerPhoto = '';
+        document.getElementById('custPhotoPreviewWrap').style.display = 'none';
+        openModal('addCustomerModal');
+      });
+
+      document.getElementById('closeAddCustomerModal').addEventListener('click', () => closeModal('addCustomerModal'));
+      document.getElementById('closeEntryActionModal').addEventListener('click', () => closeModal('entryActionModal'));
+      document.getElementById('closeEditEntryModal').addEventListener('click', () => closeModal('editEntryModal'));
+      document.getElementById('closeWaJpegModal').addEventListener('click', () => closeModal('waJpegModal'));
+      document.getElementById('closeThermalModal').addEventListener('click', () => closeModal('thermalPreviewModal'));
+
+      document.getElementById('pickWaContactBtn').addEventListener('click', async () => {
+        if (!('contacts' in navigator) || !navigator.contacts || !navigator.contacts.select) {
+          showToast('Contact Picker works on Android Chrome — use Import .VCF or enter manually');
+          return;
+        }
+        try {
+          const props = ['name', 'tel', 'icon'];
+          const contacts = await navigator.contacts.select(props, { multiple: false });
+          if (contacts && contacts.length) {
+            const c = contacts[0];
+            if (c.name && c.name[0]) document.getElementById('custNameInput').value = c.name[0];
+            if (c.tel && c.tel[0]) document.getElementById('custPhoneInput').value = c.tel[0].replace(/\s+/g, '');
+            if (c.icon && c.icon[0]) {
+              const reader = new FileReader();
+              reader.onload = () => {
+                tempCustomerPhoto = reader.result;
+                document.getElementById('custPhotoPreviewImg').src = tempCustomerPhoto;
+                document.getElementById('custPhotoPreviewWrap').style.display = 'flex';
+              };
+              reader.readAsDataURL(c.icon[0]);
+            }
+            showToast('Contact imported!');
+          }
+        } catch (err) {
+          showToast('Contact import cancelled');
+        }
+      });
+
+      document.getElementById('importVcfInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const txt = String(reader.result || '');
+          const fnMatch = txt.match(/^FN[^:]*:(.+)$/m);
+          const telMatch = txt.match(/^TEL[^:]*:(.+)$/m);
+          const photoMatch = txt.match(/^PHOTO[^:]*:([A-Za-z0-9+/=\r\n]+)$/m);
+          if (fnMatch) document.getElementById('custNameInput').value = fnMatch[1].trim();
+          if (telMatch) document.getElementById('custPhoneInput').value = telMatch[1].trim();
+          if (photoMatch) {
+            const b64 = photoMatch[1].replace(/\s+/g, '');
+            tempCustomerPhoto = `data:image/jpeg;base64,${b64}`;
+            document.getElementById('custPhotoPreviewImg').src = tempCustomerPhoto;
+            document.getElementById('custPhotoPreviewWrap').style.display = 'flex';
+          }
+          showToast('vCard imported!');
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('custPhotoInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          tempCustomerPhoto = reader.result;
+          document.getElementById('custPhotoPreviewImg').src = tempCustomerPhoto;
+          document.getElementById('custPhotoPreviewWrap').style.display = 'flex';
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('saveCustomerBtn').addEventListener('click', () => {
+        const name = document.getElementById('custNameInput').value.trim();
+        if (!name) {
+          showToast('Please enter Customer Name');
+          return;
+        }
+        const phone = document.getElementById('custPhoneInput').value.trim();
+        const opening = parseInt(document.getElementById('custOpeningInput').value, 10) || 0;
+        if (!state.customers) state.customers = {};
+        state.customers[name] = { phone, photo: tempCustomerPhoto };
+        if (opening > 0) {
+          state.entries.push({
+            id: uid(),
+            party: name,
+            type: 'udhar',
+            amount: opening,
+            date: todayIso(),
+            note: 'Opening Balance',
+            checked: false,
+            clearedId: null
+          });
+        }
+        saveState();
+        closeModal('addCustomerModal');
+        renderAll();
+        showToast(`Customer "${name}" added`);
+      });
+
+      document.getElementById('chooseRemoveEntryBtn').addEventListener('click', () => {
+        if (!pendingEntryIdForAction) return;
+        state.entries = state.entries.filter((item) => item.id !== pendingEntryIdForAction);
+        pendingEntryIdForAction = null;
+        saveState();
+        closeModal('entryActionModal');
+        renderAll();
+        showToast('Entry removed');
+      });
+
+      document.getElementById('chooseEditEntryBtn').addEventListener('click', () => {
+        const entry = state.entries.find((x) => x.id === pendingEntryIdForAction);
+        if (!entry) return;
+        document.getElementById('editEntryType').value = entry.type;
+        document.getElementById('editEntryDate').value = entry.date;
+        document.getElementById('editEntryNote').value = entry.note || '';
+        document.getElementById('editEntryAmount').value = entry.amount;
+        closeModal('entryActionModal');
+        openModal('editEntryModal');
+      });
+
+      document.getElementById('saveEditedEntryBtn').addEventListener('click', () => {
+        const entry = state.entries.find((x) => x.id === pendingEntryIdForAction);
+        if (!entry) return;
+        const amt = parseInt(document.getElementById('editEntryAmount').value, 10) || 0;
+        if (amt <= 0) {
+          showToast('Enter valid amount');
+          return;
+        }
+        entry.type = document.getElementById('editEntryType').value;
+        entry.date = document.getElementById('editEntryDate').value || entry.date;
+        entry.note = document.getElementById('editEntryNote').value.trim();
+        entry.amount = amt;
+        pendingEntryIdForAction = null;
+        saveState();
+        closeModal('editEntryModal');
+        renderAll();
+        showToast('Entry updated');
       });
       document.getElementById('hisabClearBtn').addEventListener('click', () => {
         if (!activePartyModalName) return;
@@ -2292,11 +3042,20 @@
           showToast('Incorrect PIN');
           return;
         }
+        closeModal('pinModal');
+        if (pendingPinAction === 'ENTRY_ACTION' && pendingEntryIdForAction) {
+          const entry = state.entries.find((x) => x.id === pendingEntryIdForAction);
+          if (entry) {
+            document.getElementById('entryActionSummary').textContent = `${formatDDMMYY(entry.date)} • ${entry.note || entry.type} • ${formatINR(entry.amount)}`;
+            openModal('entryActionModal');
+          }
+          pendingPinAction = null;
+          return;
+        }
         if (pendingPinAction) {
           restoreClearedBatch(pendingPinAction);
           pendingPinAction = null;
         }
-        closeModal('pinModal');
       });
 
       document.getElementById('shareSummaryBtn').addEventListener('click', () => {
