@@ -1,0 +1,2417 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#1c1e26" />
+  <title>Smart Udhar Khata</title>
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <style>
+    :root {
+      --bg: #1c1e26;
+      --surface: #252834;
+      --surface-2: #2e3241;
+      --surface-3: #373c4e;
+      --border: #3d4357;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --yellow: #fde047;
+      --yellow-ink: #1c1e26;
+      --lime: #a3e635;
+      --lime-ink: #142206;
+      --orange: #fb923c;
+      --orange-ink: #291202;
+      --lavender: #c4b5fd;
+      --lavender-ink: #1e1338;
+      --cyan: #7dd3fc;
+      --cyan-ink: #082436;
+      --danger: #f87171;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: env(safe-area-inset-top, 0px) 12px env(safe-area-inset-bottom, 8px) 12px;
+      gap: 10px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--yellow), var(--orange));
+      color: #1c1e26;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(253, 224, 71, 0.22);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--cyan);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn:hover { background: var(--surface-2); }
+    .icon-btn.primary {
+      background: var(--lime);
+      color: var(--lime-ink);
+      border-color: transparent;
+    }
+    .icon-btn.accent {
+      background: var(--orange);
+      color: var(--orange-ink);
+      border-color: transparent;
+    }
+
+    /* Bento Summary Strip */
+    .bento-strip {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .bento-card {
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    .bento-yellow {
+      background: var(--yellow);
+      color: var(--yellow-ink);
+    }
+
+    .bento-orange {
+      background: var(--surface);
+      border: 1px solid rgba(251, 146, 60, 0.38);
+    }
+
+    .bento-lime {
+      background: var(--surface);
+      border: 1px solid rgba(163, 230, 53, 0.38);
+    }
+
+    .bento-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.85;
+    }
+
+    .bento-val {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bento-orange .bento-val { color: var(--orange); }
+    .bento-lime .bento-val { color: var(--lime); }
+
+    .bento-sub {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.78;
+    }
+
+    /* Navigation Tabs & Date / Search Row */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tabs {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 4px;
+      gap: 4px;
+      flex: 1 1 280px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      height: 34px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--lavender);
+      color: var(--lavender-ink);
+    }
+
+    .tab-count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.16);
+      font-weight: 800;
+    }
+
+    .date-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 4px 6px;
+    }
+
+    .date-nav-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .date-nav-btn:hover { background: var(--surface-3); }
+
+    .date-display-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .date-display {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--cyan);
+      padding: 0 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .date-native {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .today-pill {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(125, 211, 252, 0.16);
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Search & Filter Bar */
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0 12px 0 36px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--lavender);
+    }
+
+    .chip-group {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .chip-group::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-chip.active {
+      background: var(--cyan);
+      color: var(--cyan-ink);
+      border-color: transparent;
+    }
+
+    /* Scrollable Main Content */
+    .main-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--surface-3) transparent;
+    }
+
+    /* Party Cards */
+    .party-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .party-card:hover {
+      border-color: var(--lavender);
+    }
+
+    .party-info {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .party-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .party-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      color: var(--lavender);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .party-name {
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .party-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .party-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .bal-pill {
+      padding: 7px 11px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      text-align: right;
+      min-width: 88px;
+    }
+
+    .bal-due {
+      background: rgba(251, 146, 60, 0.16);
+      color: var(--orange);
+      border: 1px solid rgba(251, 146, 60, 0.35);
+    }
+
+    .bal-clear {
+      background: rgba(163, 230, 53, 0.16);
+      color: var(--lime);
+      border: 1px solid rgba(163, 230, 53, 0.35);
+    }
+
+    .quick-plus-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: none;
+      background: var(--orange);
+      color: var(--orange-ink);
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .quick-plus-btn:active { transform: scale(0.92); }
+
+    .wa-btn {
+      width: 36px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--lime);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Daybook / Cleared Entries */
+    .entry-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .entry-row.cleared-readonly {
+      background: rgba(163, 230, 53, 0.08);
+      border-color: rgba(163, 230, 53, 0.38);
+    }
+
+    .entry-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .type-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .dot-udhar { background: var(--orange); }
+    .dot-jama { background: var(--lime); }
+
+    .entry-title {
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .entry-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .entry-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .amt-udhar { color: var(--orange); font-weight: 900; font-size: 15px; font-variant-numeric: tabular-nums; }
+    .amt-jama { color: var(--lime); font-weight: 900; font-size: 15px; font-variant-numeric: tabular-nums; }
+
+    .badge-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .badge-cleared {
+      background: rgba(163, 230, 53, 0.2);
+      color: var(--lime);
+    }
+
+    .badge-udhar {
+      background: rgba(251, 146, 60, 0.18);
+      color: var(--orange);
+    }
+
+    .badge-jama {
+      background: rgba(163, 230, 53, 0.18);
+      color: var(--lime);
+    }
+
+    /* Date Group in Party Detail */
+    .date-group {
+      border-radius: 14px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .date-group.tint-a { background: rgba(125, 211, 252, 0.05); }
+    .date-group.tint-b { background: rgba(196, 181, 253, 0.05); }
+
+    .date-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .date-group-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clear-hisab-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: none;
+      background: var(--lime);
+      color: var(--lime-ink);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .ledger-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 9px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .ledger-item.checked .ledger-text {
+      text-decoration: line-through;
+      opacity: 0.52;
+    }
+
+    .ledger-check {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--lime);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .ledger-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .date-group-footer {
+      display: flex;
+      justify-content: flex-end;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--yellow);
+      padding-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 32px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* Full-Screen Customer Hisab Sheet */
+    .hisab-page {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: env(safe-area-inset-top, 0px) 12px env(safe-area-inset-bottom, 8px) 12px;
+      gap: 10px;
+      background: var(--bg);
+    }
+
+    .hisab-page.open {
+      display: flex;
+    }
+
+    .app-shell.hidden {
+      display: none;
+    }
+
+    .hisab-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      flex-shrink: 0;
+    }
+
+    .hisab-back-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .hisab-header-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .hisab-sheet-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--orange);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .hisab-customer-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .hisab-meta-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .hisab-summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .hisab-stat-card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+    }
+
+    .hisab-stat-card.bill-card {
+      border-color: rgba(251, 146, 60, 0.45);
+    }
+
+    .hisab-stat-card.pay-card {
+      border-color: rgba(163, 230, 53, 0.45);
+    }
+
+    .hisab-balance-card {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #f59e0b, #fde047);
+      color: #1c1e26;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.22);
+    }
+
+    .hisab-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 20px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--surface-3) transparent;
+    }
+
+    .hisab-section-title {
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--orange);
+      margin-bottom: 6px;
+    }
+
+    .hisab-table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .hisab-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hisab-table thead th {
+      background: linear-gradient(90deg, #f59e0b, #fb923c);
+      color: #1c1e26;
+      font-weight: 900;
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .hisab-table thead th:last-child,
+    .hisab-table tbody td:last-child,
+    .hisab-table tfoot td:last-child {
+      text-align: right;
+    }
+
+    .hisab-table th:first-child,
+    .hisab-table td:first-child {
+      white-space: nowrap;
+      width: 1%;
+      font-size: clamp(11px, 2.9vw, 13px);
+    }
+
+    .hisab-table tbody td {
+      padding: 5px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-weight: 600;
+      vertical-align: middle;
+    }
+
+    .hisab-cell-box {
+      background: #181a22;
+      border: 1px solid #353a4a;
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      min-height: 32px;
+      width: 100%;
+    }
+
+    .hisab-cell-box.date-box {
+      white-space: nowrap;
+      justify-content: center;
+      color: var(--yellow);
+      font-weight: 800;
+      font-size: clamp(11px, 2.8vw, 13px);
+    }
+
+    .hisab-cell-box.amt-box-cell {
+      justify-content: flex-end;
+      gap: 4px;
+      font-weight: 800;
+    }
+
+    .hisab-table tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .hisab-table tfoot td {
+      background: var(--surface-2);
+      padding: 10px 12px;
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--yellow);
+      border-top: 2px solid var(--border);
+    }
+
+    .row-del-btn {
+      border: none;
+      background: transparent;
+      color: var(--danger);
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 0 0 0 8px;
+      opacity: 0.75;
+    }
+    .row-del-btn:hover { opacity: 1; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 12, 18, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 10px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92dvh;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: none;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 42px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0 12px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .text-input:focus { border-color: var(--lavender); }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .mode-btn {
+      height: 42px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mode-btn.active-udhar {
+      background: var(--orange);
+      color: var(--orange-ink);
+      border-color: transparent;
+    }
+
+    .mode-btn.active-jama {
+      background: var(--lime);
+      color: var(--lime-ink);
+      border-color: transparent;
+    }
+
+    /* Smart Payment Keypad */
+    .amount-boxes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .amt-box {
+      flex: 1 1 110px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .amt-box.active {
+      border-color: var(--yellow);
+      background: var(--surface-2);
+    }
+
+    .amt-box-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--yellow);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .amt-box-rm {
+      border: none;
+      background: rgba(248, 113, 113, 0.18);
+      color: var(--danger);
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .live-sum-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-2);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .kp-key {
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .kp-key:active { transform: scale(0.95); background: var(--surface-3); }
+    .kp-key.kp-box { background: rgba(125, 211, 252, 0.18); color: var(--cyan); font-size: 13px; }
+    .kp-key.kp-del { background: rgba(248, 113, 113, 0.18); color: var(--danger); font-size: 14px; }
+    .kp-key.kp-enter {
+      grid-column: span 2;
+      background: var(--lime);
+      color: var(--lime-ink);
+      border-color: transparent;
+      font-size: 15px;
+    }
+
+    .quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .qtag {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qtag.active {
+      background: var(--lavender);
+      color: var(--lavender-ink);
+      border-color: transparent;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--yellow);
+      color: var(--yellow-ink);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 560px) {
+      .bento-strip {
+        grid-template-columns: 1fr 1fr;
+      }
+      .bento-yellow {
+        grid-column: span 2;
+      }
+      .bento-val { font-size: 18px; }
+      .hide-xs { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">₹</div>
+        <div class="brand-text">
+          <div class="brand-title" id="shopTitleDisplay">Smart Udhar Khata</div>
+          <div class="brand-sub" id="shopSubDisplay">Addis Jeans • Digital Roznamcha</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn accent" id="newEntryBtn" title="New Udhar / Jama">
+          <span>+ Entry</span>
+        </button>
+        <button class="icon-btn" id="shareSummaryBtn" title="Share Summary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span class="hide-xs">Share</span>
+        </button>
+        <button class="icon-btn" id="backupBtn" title="Backup & Settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="hide-xs">Backup</span>
+        </button>
+        <button class="icon-btn" id="fullscreenBtn" title="Toggle Fullscreen">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bento Summary Banner -->
+    <section class="bento-strip">
+      <div class="bento-card bento-yellow">
+        <div class="bento-label">Net Baki Lena (Udhar)</div>
+        <div class="bento-val" id="netUdharVal">₹0</div>
+        <div class="bento-sub" id="netPartiesSub">0 active parties</div>
+      </div>
+      <div class="bento-card bento-orange">
+        <div class="bento-label">Total Udhar Diya</div>
+        <div class="bento-val" id="totalUdharVal">₹0</div>
+        <div class="bento-sub" id="dayUdharSub">Today: ₹0</div>
+      </div>
+      <div class="bento-card bento-lime">
+        <div class="bento-label">Total Jama Aaya</div>
+        <div class="bento-val" id="totalJamaVal">₹0</div>
+        <div class="bento-sub" id="dayJamaSub">Today: ₹0</div>
+      </div>
+    </section>
+
+    <!-- Tabs & Date Controls -->
+    <section class="controls-row">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="khata">Khata Book <span class="tab-count" id="countKhata">0</span></button>
+        <button class="tab-btn" data-tab="daybook">Daybook <span class="tab-count" id="countDaybook">0</span></button>
+        <button class="tab-btn" data-tab="cleared">Cleared <span class="tab-count" id="countCleared">0</span></button>
+      </div>
+      <div class="date-bar">
+        <button class="date-nav-btn" id="prevDateBtn" title="Previous Day">&lsaquo;</button>
+        <div class="date-display-wrap">
+          <span class="date-display" id="dateDisplayText">28-11-2026</span>
+          <input type="date" class="date-native" id="nativeDatePicker" />
+        </div>
+        <button class="date-nav-btn" id="nextDateBtn" title="Next Day">&rsaquo;</button>
+        <button class="today-pill" id="todayDateBtn">Today</button>
+      </div>
+    </section>
+
+    <!-- Search & Filter Row -->
+    <section class="filter-row" id="filterRow">
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="search-input" id="searchInput" placeholder="Search party name, phone, or note..." />
+      </div>
+      <div class="chip-group" id="khataFilterChips">
+        <button class="filter-chip active" data-filter="all">All</button>
+        <button class="filter-chip" data-filter="due">Baki Lena</button>
+        <button class="filter-chip" data-filter="settled">Settled</button>
+      </div>
+    </section>
+
+    <!-- Main Scrollable List -->
+    <main class="main-scroll" id="mainScroll"></main>
+  </div>
+
+  <!-- Full-Screen Customer Hisab Sheet Page -->
+  <div class="hisab-page" id="hisabPage">
+    <header class="hisab-topbar">
+      <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+        <button class="hisab-back-btn" id="hisabBackBtn">&larr; Back</button>
+        <div style="min-width:0;">
+          <div style="font-size:14px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="hisabTopName">Customer</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn accent" id="hisabAddBtn">+ Entry</button>
+        <button class="icon-btn" id="hisabWaBtn" style="color:var(--lime);">WhatsApp</button>
+        <button class="icon-btn primary" id="hisabClearBtn">Clear Hisab</button>
+      </div>
+    </header>
+
+    <div class="hisab-header-info">
+      <div class="hisab-sheet-tag">Customer Hisab Sheet</div>
+      <div class="hisab-customer-title" id="hisabCustomerTitle">Customer Name</div>
+      <div class="hisab-meta-sub" id="hisabMetaSub">Date: 29-11-2026</div>
+    </div>
+
+    <section class="hisab-summary-grid">
+      <div class="hisab-stat-card bill-card">
+        <div class="bento-label">Total Bill</div>
+        <div class="bento-val" style="color:var(--orange);" id="hisabTotalBill">₹0</div>
+      </div>
+      <div class="hisab-stat-card pay-card">
+        <div class="bento-label">Total Payment</div>
+        <div class="bento-val" style="color:var(--lime);" id="hisabTotalPayment">₹0</div>
+      </div>
+      <div class="hisab-balance-card">
+        <div>
+          <div class="bento-label" style="opacity:0.85;">Balance</div>
+          <div class="bento-val" id="hisabBalanceVal">₹0</div>
+        </div>
+        <div style="font-size:12px; font-weight:800;" id="hisabBalanceStatus">Baki Lena</div>
+      </div>
+    </section>
+
+    <main class="hisab-scroll" id="hisabScroll">
+      <div>
+        <div class="hisab-section-title">1. Bill Table</div>
+        <div class="hisab-table-wrap">
+          <table class="hisab-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Bill No</th>
+                <th>Bill Amount</th>
+              </tr>
+            </thead>
+            <tbody id="hisabBillTbody"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Total Bill</td>
+                <td id="hisabBillFooterTotal">₹0</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <div class="hisab-section-title" style="color:var(--lime);">2. Payment Table</div>
+        <div class="hisab-table-wrap">
+          <table class="hisab-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Detail</th>
+                <th>Payment</th>
+              </tr>
+            </thead>
+            <tbody id="hisabPaymentTbody"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Total Payment</td>
+                <td id="hisabPaymentFooterTotal">₹0</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Smart Payment Keypad Modal -->
+  <div class="modal-backdrop" id="entryModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title" id="entryModalTitle">New Khata Entry</div>
+        <button class="close-btn" id="closeEntryModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label class="form-label" for="entryPartyInput">Party Name</label>
+          <input type="text" class="text-input" id="entryPartyInput" list="partyDatalist" placeholder="e.g. Saleem Garments" />
+          <datalist id="partyDatalist"></datalist>
+        </div>
+
+        <div class="mode-switch">
+          <button type="button" class="mode-btn active-udhar" id="modeUdharBtn">Udhar Diya (+ Due)</button>
+          <button type="button" class="mode-btn" id="modeJamaBtn">Jama Aaya (- Paid)</button>
+        </div>
+
+        <div>
+          <label class="form-label">Amount Boxes (Tap + Box for multiple bills)</label>
+          <div class="amount-boxes" id="amountBoxesWrap"></div>
+          <div class="live-sum-bar" style="margin-top: 6px;">
+            <span>Total Amount</span>
+            <span id="liveSumText" style="color: var(--yellow); font-size: 16px;">₹0</span>
+          </div>
+        </div>
+
+        <div class="keypad-grid" id="keypadGrid">
+          <button type="button" class="kp-key" data-key="7">7</button>
+          <button type="button" class="kp-key" data-key="8">8</button>
+          <button type="button" class="kp-key" data-key="9">9</button>
+          <button type="button" class="kp-key kp-del" data-key="back">DEL</button>
+
+          <button type="button" class="kp-key" data-key="4">4</button>
+          <button type="button" class="kp-key" data-key="5">5</button>
+          <button type="button" class="kp-key" data-key="6">6</button>
+          <button type="button" class="kp-key kp-box" data-key="addbox">+ Box</button>
+
+          <button type="button" class="kp-key" data-key="1">1</button>
+          <button type="button" class="kp-key" data-key="2">2</button>
+          <button type="button" class="kp-key" data-key="3">3</button>
+          <button type="button" class="kp-key kp-del" data-key="clear">CLR</button>
+
+          <button type="button" class="kp-key" data-key="0">0</button>
+          <button type="button" class="kp-key" data-key="00">00</button>
+          <button type="button" class="kp-key kp-enter" data-key="enter">Enter &amp; Save</button>
+        </div>
+
+        <div>
+          <label class="form-label" for="entryNoteInput">Note / Bill / G/R Less</label>
+          <div class="quick-tags" id="quickTags" style="margin-bottom: 6px;">
+            <button type="button" class="qtag" data-tag="Bill">Bill</button>
+            <button type="button" class="qtag" data-tag="Cash">Cash</button>
+            <button type="button" class="qtag" data-tag="UPI">UPI</button>
+            <button type="button" class="qtag" data-tag="G/R Less">G/R Less</button>
+            <button type="button" class="qtag" data-tag="Chhoot">Chhoot</button>
+            <button type="button" class="qtag" data-tag="Lot">Lot</button>
+          </div>
+          <input type="text" class="text-input" id="entryNoteInput" placeholder="Optional note (e.g. Bill #104, 50 pcs)" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Party Detail Modal -->
+  <div class="modal-backdrop" id="partyModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="partyModalTitle">Party Ledger</div>
+          <div style="font-size: 12px; color: var(--text-muted);" id="partyModalSub"></div>
+        </div>
+        <button class="close-btn" id="closePartyModal">&times;</button>
+      </div>
+      <div class="modal-body" id="partyModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Backup & Settings Modal -->
+  <div class="modal-backdrop" id="backupModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">Backup, Export &amp; Settings</div>
+        <button class="close-btn" id="closeBackupModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label class="form-label" for="shopNameInput">Shop / Business Name</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" class="text-input" id="shopNameInput" placeholder="Addis Jeans" />
+            <button type="button" class="icon-btn primary" id="saveShopNameBtn">Save</button>
+          </div>
+        </div>
+        <div>
+          <label class="form-label" for="pinChangeInput">Security PIN (for Cleared Hisab Unlock)</label>
+          <div style="display:flex; gap:6px;">
+            <input type="password" inputmode="numeric" maxlength="6" class="text-input" id="pinChangeInput" placeholder="Default: 1234" />
+            <button type="button" class="icon-btn primary" id="savePinBtn">Update PIN</button>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;">
+          <button type="button" class="icon-btn" id="exportJsonBtn" style="justify-content:center;">Export JSON Backup</button>
+          <button type="button" class="icon-btn" id="exportCsvBtn" style="justify-content:center;">Export CSV (dd-mm-yyyy)</button>
+        </div>
+        <div>
+          <label class="form-label" for="importJsonFile">Restore JSON Backup</label>
+          <input type="file" id="importJsonFile" accept=".json,application/json" class="text-input" style="padding-top: 8px;" />
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;">
+          <button type="button" class="icon-btn" id="resetSampleBtn" style="justify-content:center; color: var(--cyan);">Load Sample Data</button>
+          <button type="button" class="icon-btn" id="clearAllBtn" style="justify-content:center; color: var(--danger);">Clear All Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIN Prompt Modal -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal-sheet" style="max-width: 360px;">
+      <div class="modal-head">
+        <div class="modal-title" id="pinModalTitle">Enter PIN</div>
+        <button class="close-btn" id="closePinModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size: 13px; color: var(--text-muted);" id="pinModalDesc">Cleared records are locked. Enter PIN to unlock.</div>
+        <input type="password" inputmode="numeric" class="text-input" id="pinVerifyInput" placeholder="Enter PIN (default 1234)" />
+        <button type="button" class="icon-btn primary" id="confirmPinBtn" style="justify-content: center; height: 42px;">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'smart_udhar_khata_v1';
+
+      // Dynamic inline PWA manifest for Android fullscreen
+      try {
+        const manifestObj = {
+          name: 'Smart Udhar Khata',
+          short_name: 'Udhar Khata',
+          start_url: '.',
+          display: 'fullscreen',
+          background_color: '#1c1e26',
+          theme_color: '#1c1e26'
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+        const manifestEl = document.getElementById('pwa-manifest');
+        if (manifestEl) manifestEl.href = URL.createObjectURL(blob);
+      } catch (e) {}
+
+      function todayIso() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function shiftIso(iso, delta) {
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + delta);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      }
+
+      function formatDDMMYYYY(iso) {
+        if (!iso || !iso.includes('-')) return iso || '';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        if (parts[0].length === 4) return `${parts[2]}-${parts[1]}-${parts[0]}`;
+        return iso;
+      }
+
+      function formatDDMMYY(iso) {
+        const full = formatDDMMYYYY(iso);
+        const parts = full.split('-');
+        if (parts.length === 3 && parts[2].length === 4) {
+          return `${parts[0]}-${parts[1]}-${parts[2].slice(2)}`;
+        }
+        return full;
+      }
+
+      function formatINR(num) {
+        const n = Math.round(Number(num) || 0);
+        return '₹' + n.toLocaleString('en-IN');
+      }
+
+      function uid() {
+        return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function createSampleState() {
+        const t0 = todayIso();
+        const t1 = shiftIso(t0, -1);
+        const t2 = shiftIso(t0, -3);
+        return {
+          shopName: 'Addis Jeans',
+          pin: '1234',
+          entries: [
+            { id: uid(), party: 'Saleem Garments', type: 'udhar', amount: 18500, date: t2, note: 'Lot #42 Denim', checked: false, clearedId: null },
+            { id: uid(), party: 'Saleem Garments', type: 'jama', amount: 6000, date: t1, note: 'UPI Jama', checked: true, clearedId: null },
+            { id: uid(), party: 'Saleem Garments', type: 'udhar', amount: 4200, date: t0, note: 'Bill #108', checked: false, clearedId: null },
+            { id: uid(), party: 'Metro Jeans Point', type: 'udhar', amount: 24000, date: t1, note: 'Bill #105 (40 pcs)', checked: false, clearedId: null },
+            { id: uid(), party: 'Metro Jeans Point', type: 'jama', amount: 10000, date: t0, note: 'Cash Jama', checked: false, clearedId: null },
+            { id: uid(), party: 'Raza Textiles', type: 'udhar', amount: 9800, date: t2, note: 'Cargo Lot', checked: false, clearedId: null },
+            { id: uid(), party: 'Raza Textiles', type: 'jama', amount: 9800, date: t1, note: 'Full Cash', checked: true, clearedId: null },
+            { id: uid(), party: 'A-One Collection', type: 'udhar', amount: 13500, date: t0, note: 'Bill #109', checked: false, clearedId: null },
+            { id: uid(), party: 'A-One Collection', type: 'jama', amount: 1500, date: t0, note: 'G/R Less (3 pcs)', checked: false, clearedId: null }
+          ],
+          clearedBatches: [
+            {
+              id: 'clr_sample_1',
+              label: 'Bharat Denim 01',
+              party: 'Bharat Denim',
+              date: t2,
+              udharTotal: 15000,
+              jamaTotal: 15000,
+              entries: [
+                { id: uid(), party: 'Bharat Denim', type: 'udhar', amount: 15000, date: t2, note: 'Bill #98', checked: true, clearedId: 'clr_sample_1' },
+                { id: uid(), party: 'Bharat Denim', type: 'jama', amount: 15000, date: t2, note: 'UPI Settled', checked: true, clearedId: 'clr_sample_1' }
+              ]
+            }
+          ]
+        };
+      }
+
+      let state = loadState();
+      let activeTab = 'khata';
+      let selectedDate = todayIso();
+      let searchQuery = '';
+      let khataFilter = 'all';
+      let activePartyModalName = null;
+
+      // Smart Keypad state
+      let kpMode = 'udhar';
+      let kpBoxes = [''];
+      let kpActiveBox = 0;
+      let pendingPinAction = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.entries)) {
+              return {
+                shopName: parsed.shopName || 'Addis Jeans',
+                pin: parsed.pin || '1234',
+                entries: parsed.entries,
+                clearedBatches: Array.isArray(parsed.clearedBatches) ? parsed.clearedBatches : []
+              };
+            }
+          }
+        } catch (e) {}
+        return createSampleState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      function computePartySummaries() {
+        const map = {};
+        state.entries.forEach((e) => {
+          const name = e.party.trim();
+          if (!map[name]) {
+            map[name] = { party: name, udhar: 0, jama: 0, net: 0, lastDate: e.date, count: 0 };
+          }
+          if (e.type === 'udhar') map[name].udhar += Number(e.amount) || 0;
+          else map[name].jama += Number(e.amount) || 0;
+          map[name].net = map[name].udhar - map[name].jama;
+          if (e.date > map[name].lastDate) map[name].lastDate = e.date;
+          map[name].count += 1;
+        });
+        return Object.values(map).sort((a, b) => b.net - a.net || a.party.localeCompare(b.party));
+      }
+
+      function renderAll() {
+        document.getElementById('shopTitleDisplay').textContent = 'Smart Udhar Khata';
+        document.getElementById('shopSubDisplay').textContent = `${state.shopName} • Digital Roznamcha`;
+        document.getElementById('dateDisplayText').textContent = formatDDMMYYYY(selectedDate);
+        document.getElementById('nativeDatePicker').value = selectedDate;
+
+        const parties = computePartySummaries();
+        let totalUdhar = 0;
+        let totalJama = 0;
+        let dayUdhar = 0;
+        let dayJama = 0;
+
+        state.entries.forEach((e) => {
+          const amt = Number(e.amount) || 0;
+          if (e.type === 'udhar') {
+            totalUdhar += amt;
+            if (e.date === selectedDate) dayUdhar += amt;
+          } else {
+            totalJama += amt;
+            if (e.date === selectedDate) dayJama += amt;
+          }
+        });
+
+        const netUdhar = totalUdhar - totalJama;
+        const dueParties = parties.filter((p) => p.net > 0).length;
+
+        document.getElementById('netUdharVal').textContent = formatINR(netUdhar);
+        document.getElementById('netPartiesSub').textContent = `${dueParties} parties baki • ${parties.length} total`;
+        document.getElementById('totalUdharVal').textContent = formatINR(totalUdhar);
+        document.getElementById('dayUdharSub').textContent = `${formatDDMMYYYY(selectedDate)}: ${formatINR(dayUdhar)}`;
+        document.getElementById('totalJamaVal').textContent = formatINR(totalJama);
+        document.getElementById('dayJamaSub').textContent = `${formatDDMMYYYY(selectedDate)}: ${formatINR(dayJama)}`;
+
+        const dayEntriesCount = getDaybookEntries().length;
+        document.getElementById('countKhata').textContent = parties.length;
+        document.getElementById('countDaybook').textContent = dayEntriesCount;
+        document.getElementById('countCleared').textContent = state.clearedBatches.length;
+
+        // Datalist for party autocomplete
+        const dl = document.getElementById('partyDatalist');
+        dl.innerHTML = parties.map((p) => `<option value="${escapeHtml(p.party)}"></option>`).join('');
+
+        // Filter row visibility
+        document.getElementById('khataFilterChips').style.display = activeTab === 'khata' ? 'flex' : 'none';
+
+        const container = document.getElementById('mainScroll');
+        if (activeTab === 'khata') renderKhataTab(container, parties);
+        else if (activeTab === 'daybook') renderDaybookTab(container);
+        else renderClearedTab(container);
+
+        if (activePartyModalName) renderPartyModal(activePartyModalName);
+      }
+
+      function getDaybookEntries() {
+        const active = state.entries.filter((e) => e.date === selectedDate).map((e) => ({ ...e, isCleared: false }));
+        const cleared = [];
+        state.clearedBatches.forEach((b) => {
+          b.entries.forEach((e) => {
+            if (e.date === selectedDate) {
+              cleared.push({ ...e, isCleared: true, batchLabel: b.label, batchId: b.id });
+            }
+          });
+        });
+        return [...active, ...cleared];
+      }
+
+      function renderKhataTab(container, parties) {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = parties.filter((p) => {
+          if (khataFilter === 'due' && p.net <= 0) return false;
+          if (khataFilter === 'settled' && p.net !== 0) return false;
+          if (q && !p.party.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        if (!filtered.length) {
+          container.innerHTML = `<div class="empty-state">No matching parties found. Tap <strong>+ Entry</strong> to add a new Udhar or Jama record.</div>`;
+          return;
+        }
+
+        container.innerHTML = filtered.map((p) => {
+          const initials = p.party.split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase() || 'P';
+          const isDue = p.net > 0;
+          const balClass = isDue ? 'bal-due' : 'bal-clear';
+          const statusText = isDue ? 'Baki Lena' : (p.net < 0 ? 'Advance Jama' : 'Settled');
+          return `
+            <div class="party-card">
+              <div class="party-info" data-open-party="${escapeAttr(p.party)}">
+                <div class="party-name-row">
+                  <div class="party-avatar">${escapeHtml(initials)}</div>
+                  <div style="min-width:0;">
+                    <div class="party-name">${escapeHtml(p.party)}</div>
+                    <div class="party-meta">
+                      <span>Last: ${formatDDMMYYYY(p.lastDate)}</span>
+                      <span>•</span>
+                      <span>${p.count} entries</span>
+                      <span>•</span>
+                      <span>${statusText}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="party-actions">
+                <div class="bal-pill ${balClass}" data-open-party="${escapeAttr(p.party)}">${formatINR(Math.abs(p.net))}</div>
+                <button class="wa-btn" title="Copy WhatsApp Reminder" data-wa-party="${escapeAttr(p.party)}" data-wa-net="${p.net}">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                </button>
+                <button class="quick-plus-btn" title="Quick Add Payment" data-quick-party="${escapeAttr(p.party)}">+</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderDaybookTab(container) {
+        const q = searchQuery.trim().toLowerCase();
+        const list = getDaybookEntries().filter((e) => {
+          if (!q) return true;
+          return e.party.toLowerCase().includes(q) || (e.note || '').toLowerCase().includes(q);
+        });
+
+        if (!list.length) {
+          container.innerHTML = `<div class="empty-state">No entries on <strong>${formatDDMMYYYY(selectedDate)}</strong>. Use <strong>+ Entry</strong> to record Udhar or Jama.</div>`;
+          return;
+        }
+
+        container.innerHTML = list.map((e) => {
+          const isUdhar = e.type === 'udhar';
+          return `
+            <div class="entry-row ${e.isCleared ? 'cleared-readonly' : ''}">
+              <div class="entry-left">
+                <span class="type-dot ${isUdhar ? 'dot-udhar' : 'dot-jama'}"></span>
+                <div style="min-width:0;">
+                  <div class="entry-title">
+                    <span>${escapeHtml(e.party)}</span>
+                    <span class="badge-tag ${isUdhar ? 'badge-udhar' : 'badge-jama'}">${isUdhar ? 'Udhar' : 'Jama'}</span>
+                    ${e.isCleared ? `<span class="badge-tag badge-cleared">Cleared • ${escapeHtml(e.batchLabel)}</span>` : ''}
+                  </div>
+                  <div class="entry-sub">${escapeHtml(e.note || 'No note')} • ${formatDDMMYYYY(e.date)}</div>
+                </div>
+              </div>
+              <div class="entry-right">
+                <span class="${isUdhar ? 'amt-udhar' : 'amt-jama'}">${isUdhar ? '+' : '-'}${formatINR(e.amount)}</span>
+                ${e.isCleared
+                  ? `<button class="icon-btn" style="height:30px;padding:0 8px;" data-unlock-batch="${escapeAttr(e.batchId)}" title="PIN Required to Unlock">🔒</button>`
+                  : `<button class="icon-btn" style="height:30px;padding:0 8px;color:var(--danger);" data-del-entry="${escapeAttr(e.id)}" title="Delete Entry">&times;</button>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderClearedTab(container) {
+        const q = searchQuery.trim().toLowerCase();
+        const batches = state.clearedBatches.filter((b) => {
+          if (!q) return true;
+          return b.label.toLowerCase().includes(q) || b.party.toLowerCase().includes(q);
+        });
+
+        if (!batches.length) {
+          container.innerHTML = `<div class="empty-state">No cleared hisab batches yet. Open any party and tap <strong>Clear Hisab</strong> on a date group.</div>`;
+          return;
+        }
+
+        container.innerHTML = batches.map((b) => `
+          <div class="entry-row cleared-readonly">
+            <div class="entry-left">
+              <span class="type-dot dot-jama"></span>
+              <div>
+                <div class="entry-title">
+                  <span>${escapeHtml(b.label)}</span>
+                  <span class="badge-tag badge-cleared">Settled</span>
+                </div>
+                <div class="entry-sub">Date: ${formatDDMMYYYY(b.date)} • ${b.entries.length} entries • Udhar ${formatINR(b.udharTotal)} / Jama ${formatINR(b.jamaTotal)}</div>
+              </div>
+            </div>
+            <div class="entry-right">
+              <button class="icon-btn" style="height:32px;padding:0 10px;" data-unlock-batch="${escapeAttr(b.id)}">🔒 Unlock</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function closeHisabPage() {
+        activePartyModalName = null;
+        document.getElementById('hisabPage').classList.remove('open');
+        document.getElementById('appShell').classList.remove('hidden');
+      }
+
+      function renderPartyModal(partyName) {
+        activePartyModalName = partyName;
+        const entries = state.entries.filter((e) => e.party === partyName);
+        if (!entries.length) {
+          closeHisabPage();
+          return;
+        }
+
+        const bills = entries.filter((e) => e.type === 'udhar').sort((a, b) => a.date.localeCompare(b.date));
+        const payments = entries.filter((e) => e.type === 'jama').sort((a, b) => a.date.localeCompare(b.date));
+
+        const totalBill = bills.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+        const totalPayment = payments.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+        const balance = totalBill - totalPayment;
+
+        document.getElementById('hisabTopName').textContent = partyName;
+        document.getElementById('hisabCustomerTitle').textContent = partyName;
+        document.getElementById('hisabMetaSub').textContent = `Date: ${formatDDMMYYYY(todayIso())} • By: ${state.shopName}`;
+
+        document.getElementById('hisabTotalBill').textContent = formatINR(totalBill);
+        document.getElementById('hisabTotalPayment').textContent = formatINR(totalPayment);
+        document.getElementById('hisabBalanceVal').textContent = formatINR(balance);
+        document.getElementById('hisabBalanceStatus').textContent = balance > 0 ? 'Baki Lena' : (balance < 0 ? 'Advance Jama' : 'Settled');
+
+        const billTbody = document.getElementById('hisabBillTbody');
+        if (!bills.length) {
+          billTbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:16px;">No bills recorded yet.</td></tr>`;
+        } else {
+          billTbody.innerHTML = bills.map((b, idx) => `
+            <tr>
+              <td><div class="hisab-cell-box date-box">${formatDDMMYY(b.date)}</div></td>
+              <td><div class="hisab-cell-box">${escapeHtml(b.note || ('Bill #' + (idx + 1)))}</div></td>
+              <td>
+                <div class="hisab-cell-box amt-box-cell">
+                  <span style="color:var(--orange);">${formatINR(b.amount)}</span>
+                  <button class="row-del-btn" data-del-entry="${escapeAttr(b.id)}" title="Delete">&times;</button>
+                </div>
+              </td>
+            </tr>
+          `).join('');
+        }
+        document.getElementById('hisabBillFooterTotal').textContent = formatINR(totalBill);
+
+        const payTbody = document.getElementById('hisabPaymentTbody');
+        if (!payments.length) {
+          payTbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:16px;">No payments recorded yet.</td></tr>`;
+        } else {
+          payTbody.innerHTML = payments.map((p) => `
+            <tr>
+              <td><div class="hisab-cell-box date-box">${formatDDMMYY(p.date)}</div></td>
+              <td><div class="hisab-cell-box">${escapeHtml(p.note || 'Payment')}</div></td>
+              <td>
+                <div class="hisab-cell-box amt-box-cell">
+                  <span style="color:var(--lime);">${formatINR(p.amount)}</span>
+                  <button class="row-del-btn" data-del-entry="${escapeAttr(p.id)}" title="Delete">&times;</button>
+                </div>
+              </td>
+            </tr>
+          `).join('');
+        }
+        document.getElementById('hisabPaymentFooterTotal').textContent = formatINR(totalPayment);
+
+        document.getElementById('appShell').classList.add('hidden');
+        document.getElementById('hisabPage').classList.add('open');
+      }
+
+      // Smart Keypad Modal Logic
+      function openEntryModal(prefillParty) {
+        document.getElementById('entryPartyInput').value = prefillParty || '';
+        document.getElementById('entryNoteInput').value = '';
+        document.querySelectorAll('.qtag').forEach((q) => q.classList.remove('active'));
+        kpMode = 'udhar';
+        kpBoxes = [''];
+        kpActiveBox = 0;
+        updateModeButtons();
+        renderAmountBoxes();
+        openModal('entryModal');
+      }
+
+      function updateModeButtons() {
+        const uBtn = document.getElementById('modeUdharBtn');
+        const jBtn = document.getElementById('modeJamaBtn');
+        uBtn.className = 'mode-btn' + (kpMode === 'udhar' ? ' active-udhar' : '');
+        jBtn.className = 'mode-btn' + (kpMode === 'jama' ? ' active-jama' : '');
+      }
+
+      function renderAmountBoxes() {
+        const wrap = document.getElementById('amountBoxesWrap');
+        wrap.innerHTML = kpBoxes.map((val, i) => `
+          <div class="amt-box ${i === kpActiveBox ? 'active' : ''}" data-select-box="${i}">
+            <span class="amt-box-val">₹${val || '0'}</span>
+            ${kpBoxes.length > 1 ? `<button type="button" class="amt-box-rm" data-remove-box="${i}">&times;</button>` : ''}
+          </div>
+        `).join('');
+
+        const total = kpBoxes.reduce((acc, v) => acc + (parseInt(v, 10) || 0), 0);
+        document.getElementById('liveSumText').textContent = formatINR(total);
+      }
+
+      function handleKeypadPress(key) {
+        if (key === 'addbox') {
+          kpBoxes.push('');
+          kpActiveBox = kpBoxes.length - 1;
+          renderAmountBoxes();
+          return;
+        }
+        if (key === 'clear') {
+          kpBoxes[kpActiveBox] = '';
+          renderAmountBoxes();
+          return;
+        }
+        if (key === 'back') {
+          kpBoxes[kpActiveBox] = kpBoxes[kpActiveBox].slice(0, -1);
+          renderAmountBoxes();
+          return;
+        }
+        if (key === 'enter') {
+          saveKeypadEntries();
+          return;
+        }
+        const cur = kpBoxes[kpActiveBox] || '';
+        if (cur.length >= 9) return;
+        kpBoxes[kpActiveBox] = cur === '0' ? key : cur + key;
+        renderAmountBoxes();
+      }
+
+      function saveKeypadEntries() {
+        const party = document.getElementById('entryPartyInput').value.trim();
+        if (!party) {
+          showToast('Please enter Party Name');
+          document.getElementById('entryPartyInput').focus();
+          return;
+        }
+        const note = document.getElementById('entryNoteInput').value.trim();
+        const validAmounts = kpBoxes.map((v) => parseInt(v, 10) || 0).filter((n) => n > 0);
+        if (!validAmounts.length) {
+          showToast('Enter at least one valid amount');
+          return;
+        }
+
+        validAmounts.forEach((amt, idx) => {
+          state.entries.push({
+            id: uid(),
+            party,
+            type: kpMode,
+            amount: amt,
+            date: selectedDate,
+            note: note || (validAmounts.length > 1 ? `Box ${idx + 1}` : ''),
+            checked: false,
+            clearedId: null
+          });
+        });
+
+        saveState();
+        closeModal('entryModal');
+        renderAll();
+        showToast(`Saved ${validAmounts.length} ${kpMode === 'udhar' ? 'Udhar' : 'Jama'} entry for ${party}`);
+      }
+
+      function clearHisabForDate(partyName, dt) {
+        const toClear = state.entries.filter((e) => e.party === partyName && e.date === dt);
+        if (!toClear.length) return;
+
+        const existingCount = state.clearedBatches.filter((b) => b.party === partyName).length;
+        const seq = String(existingCount + 1).padStart(2, '0');
+        const label = `${partyName} ${seq}`;
+        const batchId = uid();
+
+        let udharTotal = 0, jamaTotal = 0;
+        toClear.forEach((e) => {
+          if (e.type === 'udhar') udharTotal += Number(e.amount) || 0;
+          else jamaTotal += Number(e.amount) || 0;
+        });
+
+        state.clearedBatches.unshift({
+          id: batchId,
+          label,
+          party: partyName,
+          date: dt,
+          udharTotal,
+          jamaTotal,
+          entries: toClear.map((e) => ({ ...e, clearedId: batchId }))
+        });
+
+        state.entries = state.entries.filter((e) => !(e.party === partyName && e.date === dt));
+        saveState();
+        renderAll();
+        showToast(`Hisab cleared as "${label}"`);
+      }
+
+      function restoreClearedBatch(batchId) {
+        const idx = state.clearedBatches.findIndex((b) => b.id === batchId);
+        if (idx === -1) return;
+        const batch = state.clearedBatches[idx];
+        batch.entries.forEach((e) => {
+          state.entries.push({ ...e, clearedId: null });
+        });
+        state.clearedBatches.splice(idx, 1);
+        saveState();
+        renderAll();
+        showToast(`Restored "${batch.label}" to Khata`);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied to clipboard');
+        } catch (e) {
+          showToast('Copy not supported here');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            const req = document.documentElement.requestFullscreen;
+            if (req) {
+              Promise.resolve(req.call(document.documentElement, { navigationUI: 'hide' })).catch(() => {
+                showToast('Fullscreen active in standalone mode');
+              });
+            }
+          } else if (document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+        if (id === 'partyModal') activePartyModalName = null;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/'/g, '&#39;');
+      }
+
+      // Event Wiring
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeTab = btn.dataset.tab;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.filter-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('.filter-chip').forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          khataFilter = chip.dataset.filter;
+          renderAll();
+        });
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('prevDateBtn').addEventListener('click', () => {
+        selectedDate = shiftIso(selectedDate, -1);
+        renderAll();
+      });
+
+      document.getElementById('nextDateBtn').addEventListener('click', () => {
+        selectedDate = shiftIso(selectedDate, 1);
+        renderAll();
+      });
+
+      document.getElementById('todayDateBtn').addEventListener('click', () => {
+        selectedDate = todayIso();
+        renderAll();
+      });
+
+      document.getElementById('nativeDatePicker').addEventListener('change', (e) => {
+        if (e.target.value) {
+          selectedDate = e.target.value;
+          renderAll();
+        }
+      });
+
+      document.getElementById('newEntryBtn').addEventListener('click', () => openEntryModal(''));
+      document.getElementById('closeEntryModal').addEventListener('click', () => closeModal('entryModal'));
+      document.getElementById('closePartyModal').addEventListener('click', () => closeModal('partyModal'));
+      document.getElementById('closeBackupModal').addEventListener('click', () => closeModal('backupModal'));
+      document.getElementById('closePinModal').addEventListener('click', () => closeModal('pinModal'));
+      document.getElementById('fullscreenBtn').addEventListener('click', toggleFullscreen);
+
+      document.getElementById('modeUdharBtn').addEventListener('click', () => {
+        kpMode = 'udhar';
+        updateModeButtons();
+      });
+
+      document.getElementById('modeJamaBtn').addEventListener('click', () => {
+        kpMode = 'jama';
+        updateModeButtons();
+      });
+
+      document.getElementById('keypadGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-key]');
+        if (btn) handleKeypadPress(btn.dataset.key);
+      });
+
+      document.getElementById('amountBoxesWrap').addEventListener('click', (e) => {
+        const rm = e.target.closest('[data-remove-box]');
+        if (rm) {
+          const idx = parseInt(rm.dataset.removeBox, 10);
+          kpBoxes.splice(idx, 1);
+          if (kpActiveBox >= kpBoxes.length) kpActiveBox = kpBoxes.length - 1;
+          renderAmountBoxes();
+          return;
+        }
+        const box = e.target.closest('[data-select-box]');
+        if (box) {
+          kpActiveBox = parseInt(box.dataset.selectBox, 10);
+          renderAmountBoxes();
+        }
+      });
+
+      document.getElementById('quickTags').addEventListener('click', (e) => {
+        const tagBtn = e.target.closest('[data-tag]');
+        if (!tagBtn) return;
+        const noteEl = document.getElementById('entryNoteInput');
+        const tag = tagBtn.dataset.tag;
+        tagBtn.classList.toggle('active');
+        if (tagBtn.classList.contains('active')) {
+          noteEl.value = noteEl.value ? `${noteEl.value}, ${tag}` : tag;
+        }
+      });
+
+      // Delegated clicks inside mainScroll & partyModalBody
+      function handleListDelegation(e) {
+        const quickBtn = e.target.closest('[data-quick-party]');
+        if (quickBtn) {
+          openEntryModal(quickBtn.dataset.quickParty);
+          return;
+        }
+        const openParty = e.target.closest('[data-open-party]');
+        if (openParty) {
+          renderPartyModal(openParty.dataset.openParty);
+          return;
+        }
+        const waBtn = e.target.closest('[data-wa-party]');
+        if (waBtn) {
+          const pName = waBtn.dataset.waParty;
+          const net = Number(waBtn.dataset.waNet) || 0;
+          const msg = net > 0
+            ? `Namaste ${pName} ji, ${state.shopName} se aapka Udhar balance ${formatINR(net)} baki hai (as of ${formatDDMMYYYY(todayIso())}). Kripya payment jama kar dein.`
+            : `Namaste ${pName} ji, ${state.shopName} me aapka hisab clear hai (${formatDDMMYYYY(todayIso())}).`;
+          copyText(msg);
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-entry]');
+        if (delBtn) {
+          const id = delBtn.dataset.delEntry;
+          state.entries = state.entries.filter((item) => item.id !== id);
+          saveState();
+          renderAll();
+          showToast('Entry deleted');
+          return;
+        }
+        const checkEl = e.target.closest('[data-toggle-check]');
+        if (checkEl) {
+          const id = checkEl.dataset.toggleCheck;
+          const item = state.entries.find((x) => x.id === id);
+          if (item) {
+            item.checked = !item.checked;
+            saveState();
+            renderAll();
+          }
+          return;
+        }
+        const clearBtn = e.target.closest('[data-clear-hisab]');
+        if (clearBtn) {
+          const [pName, dt] = clearBtn.dataset.clearHisab.split('|');
+          clearHisabForDate(pName, dt);
+          return;
+        }
+        const unlockBtn = e.target.closest('[data-unlock-batch]');
+        if (unlockBtn) {
+          pendingPinAction = unlockBtn.dataset.unlockBatch;
+          document.getElementById('pinVerifyInput').value = '';
+          openModal('pinModal');
+        }
+      }
+
+      document.getElementById('mainScroll').addEventListener('click', handleListDelegation);
+      document.getElementById('partyModalBody').addEventListener('click', handleListDelegation);
+      document.getElementById('hisabScroll').addEventListener('click', handleListDelegation);
+      document.getElementById('hisabBackBtn').addEventListener('click', closeHisabPage);
+      document.getElementById('hisabAddBtn').addEventListener('click', () => {
+        if (activePartyModalName) openEntryModal(activePartyModalName);
+      });
+      document.getElementById('hisabWaBtn').addEventListener('click', () => {
+        if (!activePartyModalName) return;
+        const entries = state.entries.filter((e) => e.party === activePartyModalName);
+        const totalBill = entries.filter((e) => e.type === 'udhar').reduce((a, e) => a + (Number(e.amount) || 0), 0);
+        const totalPay = entries.filter((e) => e.type === 'jama').reduce((a, e) => a + (Number(e.amount) || 0), 0);
+        const bal = totalBill - totalPay;
+        const msg = `Namaste ${activePartyModalName} ji, ${state.shopName} Hisab (${formatDDMMYYYY(todayIso())}): Total Bill ${formatINR(totalBill)}, Total Payment ${formatINR(totalPay)}, Balance ${formatINR(bal)}.`;
+        copyText(msg);
+      });
+      document.getElementById('hisabClearBtn').addEventListener('click', () => {
+        if (!activePartyModalName) return;
+        const toClear = state.entries.filter((e) => e.party === activePartyModalName);
+        if (!toClear.length) return;
+        const partyName = activePartyModalName;
+        const existingCount = state.clearedBatches.filter((b) => b.party === partyName).length;
+        const seq = String(existingCount + 1).padStart(2, '0');
+        const label = `${partyName} ${seq}`;
+        const batchId = uid();
+        const udharTotal = toClear.filter((e) => e.type === 'udhar').reduce((a, e) => a + (Number(e.amount) || 0), 0);
+        const jamaTotal = toClear.filter((e) => e.type === 'jama').reduce((a, e) => a + (Number(e.amount) || 0), 0);
+        state.clearedBatches.unshift({
+          id: batchId,
+          label,
+          party: partyName,
+          date: todayIso(),
+          udharTotal,
+          jamaTotal,
+          entries: toClear.map((e) => ({ ...e, clearedId: batchId }))
+        });
+        state.entries = state.entries.filter((e) => e.party !== partyName);
+        saveState();
+        closeHisabPage();
+        renderAll();
+        showToast(`Hisab cleared as "${label}"`);
+      });
+
+      document.getElementById('confirmPinBtn').addEventListener('click', () => {
+        const entered = document.getElementById('pinVerifyInput').value.trim();
+        if (entered !== state.pin) {
+          showToast('Incorrect PIN');
+          return;
+        }
+        if (pendingPinAction) {
+          restoreClearedBatch(pendingPinAction);
+          pendingPinAction = null;
+        }
+        closeModal('pinModal');
+      });
+
+      document.getElementById('shareSummaryBtn').addEventListener('click', () => {
+        const parties = computePartySummaries().filter((p) => p.net > 0);
+        const total = parties.reduce((acc, p) => acc + p.net, 0);
+        const lines = [
+          `*${state.shopName} - Udhar Summary (${formatDDMMYYYY(selectedDate)})*`,
+          `Total Baki Lena: ${formatINR(total)}`,
+          ...parties.slice(0, 15).map((p, i) => `${i + 1}. ${p.party}: ${formatINR(p.net)}`)
+        ];
+        copyText(lines.join('\n'));
+      });
+
+      document.getElementById('backupBtn').addEventListener('click', () => {
+        document.getElementById('shopNameInput').value = state.shopName;
+        document.getElementById('pinChangeInput').value = state.pin;
+        openModal('backupModal');
+      });
+
+      document.getElementById('saveShopNameBtn').addEventListener('click', () => {
+        const val = document.getElementById('shopNameInput').value.trim();
+        if (val) {
+          state.shopName = val;
+          saveState();
+          renderAll();
+          showToast('Shop name updated');
+        }
+      });
+
+      document.getElementById('savePinBtn').addEventListener('click', () => {
+        const val = document.getElementById('pinChangeInput').value.trim();
+        if (val.length >= 4) {
+          state.pin = val;
+          saveState();
+          showToast('Security PIN updated');
+        } else {
+          showToast('PIN must be at least 4 digits');
+        }
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `udhar-khata-${formatDDMMYYYY(todayIso())}.json`;
+        a.click();
+        showToast('JSON backup exported');
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const rows = [['Date', 'Party', 'Type', 'Amount', 'Note', 'Status']];
+        state.entries.forEach((e) => {
+          rows.push([formatDDMMYYYY(e.date), e.party, e.type.toUpperCase(), e.amount, e.note || '', e.checked ? 'Checked' : 'Open']);
+        });
+        state.clearedBatches.forEach((b) => {
+          b.entries.forEach((e) => {
+            rows.push([formatDDMMYYYY(e.date), e.party, e.type.toUpperCase(), e.amount, e.note || '', `Cleared (${b.label})`]);
+          });
+        });
+        const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `udhar-khata-${formatDDMMYYYY(todayIso())}.csv`;
+        a.click();
+        showToast('CSV exported');
+      });
+
+      document.getElementById('importJsonFile').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (parsed && Array.isArray(parsed.entries)) {
+              state = {
+                shopName: parsed.shopName || 'Addis Jeans',
+                pin: parsed.pin || '1234',
+                entries: parsed.entries,
+                clearedBatches: Array.isArray(parsed.clearedBatches) ? parsed.clearedBatches : []
+              };
+              saveState();
+              renderAll();
+              closeModal('backupModal');
+              showToast('Backup restored');
+            } else {
+              showToast('Invalid backup file');
+            }
+          } catch (err) {
+            showToast('Failed to read JSON file');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('resetSampleBtn').addEventListener('click', () => {
+        state = createSampleState();
+        saveState();
+        renderAll();
+        closeModal('backupModal');
+        showToast('Sample data loaded');
+      });
+
+      document.getElementById('clearAllBtn').addEventListener('click', () => {
+        state = { shopName: state.shopName, pin: state.pin, entries: [], clearedBatches: [] };
+        saveState();
+        renderAll();
+        closeModal('backupModal');
+        showToast('All entries cleared');
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
+```
