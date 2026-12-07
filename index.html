@@ -977,10 +977,10 @@
       color: #1c1e26;
       font-weight: 900;
       text-align: left;
-      padding: 10px 12px;
-      font-size: 12px;
+      padding: 8px 4px;
+      font-size: clamp(10px, 2.6vw, 12px);
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
     }
 
     .hisab-table thead th:last-child,
@@ -997,21 +997,30 @@
     }
 
     .hisab-table tbody td {
-      padding: 5px 6px;
+      padding: 3px 2px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       font-weight: 600;
       vertical-align: middle;
     }
 
+    .hisab-table tfoot td {
+      padding: 8px 4px !important;
+      font-size: clamp(11px, 2.7vw, 13px) !important;
+    }
+
     .hisab-cell-box {
       background: #181a22;
       border: 1px solid #353a4a;
-      border-radius: 8px;
-      padding: 6px 8px;
+      border-radius: 6px;
+      padding: 4px 4px;
       display: flex;
       align-items: center;
-      min-height: 32px;
+      min-height: 28px;
       width: 100%;
+      font-size: clamp(10px, 2.5vw, 12px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .hisab-cell-box.date-box {
@@ -1361,7 +1370,7 @@
           <div class="bento-label">Net Baki Lena (Udhar)</div>
           <div class="bento-sub" id="netPartiesSub">0 active parties</div>
         </div>
-        <div class="bento-val" style="font-size:24px;" id="netUdharVal">₹0</div>
+        <div class="bento-val" style="font-size:24px;" id="netUdharVal">0</div>
       </div>
     </section>
 
@@ -1406,6 +1415,7 @@
       <button class="hisab-back-btn" id="hisabBackBtn">&larr; Back</button>
       <div class="hisab-actions-scroll">
         <button class="icon-btn accent" id="hisabAddBtn">+ Entry</button>
+        <button class="icon-btn" id="toggleHisabViewBtn" title="Switch Table Format" style="color:var(--yellow);">View: 5-Col</button>
         <button class="icon-btn" id="toggleStmtBtn" title="Custom Statement Date Range" style="color:var(--lavender); width:38px; padding:0; justify-content:center;">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         </button>
@@ -1440,16 +1450,23 @@
 
     <section class="hisab-summary-grid">
       <div class="hisab-stat-card bill-card">
-        <div class="bento-label">Total Bill</div>
-        <div class="bento-val" style="color:var(--orange);" id="hisabTotalBill">₹0</div>
+        <div class="bento-label">Last Balance</div>
+        <div class="bento-val" style="color:var(--orange);" id="hisabTotalBill">0</div>
+        <div class="bento-sub" id="hisabLastBalDate" style="color:var(--text-muted); margin-top:2px;">-</div>
       </div>
       <div class="hisab-stat-card pay-card">
-        <div class="bento-label">Total Payment</div>
-        <div class="bento-val" style="color:var(--lime);" id="hisabTotalPayment">₹0</div>
+        <div class="bento-label">Recent Transaction</div>
+        <div class="bento-val" style="color:var(--lime);" id="hisabTotalPayment">-</div>
+        <div class="bento-sub" id="hisabRecentMeta" style="color:var(--text-muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">-</div>
       </div>
       <div class="hisab-balance-card">
         <div class="hisab-balance-title-3d">Balance</div>
-        <div class="bento-val hisab-balance-red" id="hisabBalanceVal">₹0</div>
+        <div style="display:flex; align-items:center; gap:10px; margin-left:auto;">
+          <div class="bento-val hisab-balance-red" id="hisabBalanceVal">0</div>
+          <button type="button" id="hisabCardWaBtn" title="Share Payment Card on WhatsApp" style="width:40px; height:40px; border-radius:12px; border:2px solid #111111; background:#16a34a; color:#ffffff; display:grid; place-items:center; cursor:pointer; flex-shrink:0; box-shadow:0 2px 6px rgba(0,0,0,0.25);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          </button>
+        </div>
         <span id="hisabBalanceStatus" style="display:none;"></span>
       </div>
     </section>
@@ -1457,54 +1474,81 @@
     <main class="hisab-scroll" id="hisabScroll">
       <div class="opening-banner" id="stmtOpeningBanner" style="display:none;">
         <span id="stmtOpeningLabel">Opening Balance (Before Date)</span>
-        <span id="stmtOpeningVal">₹0</span>
+        <span id="stmtOpeningVal">0</span>
       </div>
-      <div>
-        <div class="hisab-section-title">1. Bill Table</div>
+      <div id="hisabLedgerView">
+        <div class="hisab-section-title">Khata Ledger (Running Balance)</div>
         <div class="hisab-table-wrap">
-          <table class="hisab-table">
+          <table class="hisab-table" id="hisabLedgerTable" style="table-layout:fixed; width:100%;">
             <thead>
               <tr>
-                <th>Date</th>
-                <th>Bill No</th>
-                <th>Bill Amount</th>
+                <th style="width:19%;">Date</th>
+                <th style="width:24%;">Detail</th>
+                <th style="width:18%; text-align:right;">Bill</th>
+                <th style="width:18%; text-align:right;">Pay</th>
+                <th style="width:21%; text-align:right;">Bal</th>
               </tr>
             </thead>
-            <tbody id="hisabBillTbody"></tbody>
+            <tbody id="hisabLedgerTbody"></tbody>
             <tfoot>
               <tr>
-                <td colspan="2">Total Bill</td>
-                <td id="hisabBillFooterTotal">₹0</td>
+                <td colspan="2">Total</td>
+                <td id="hisabBillFooterTotal" style="text-align:right; color:var(--orange);">0</td>
+                <td id="hisabPaymentFooterTotal" style="text-align:right; color:var(--lime);">0</td>
+                <td id="hisabBalanceFooterTotal" style="text-align:right; color:var(--yellow);">0</td>
               </tr>
             </tfoot>
           </table>
         </div>
       </div>
 
-      <div>
-        <div class="hisab-section-title" style="color:var(--lime);">2. Payment Table</div>
-        <div class="hisab-table-wrap">
-          <table class="hisab-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Detail</th>
-                <th>Payment</th>
-              </tr>
-            </thead>
-            <tbody id="hisabPaymentTbody"></tbody>
-            <tfoot>
-              <tr>
-                <td colspan="2">Total Payment</td>
-                <td id="hisabPaymentFooterTotal">₹0</td>
-              </tr>
-            </tfoot>
-          </table>
+      <div id="hisabSplitView" style="display:none; flex-direction:column; gap:14px;">
+        <div>
+          <div class="hisab-section-title">1. Bill Table</div>
+          <div class="hisab-table-wrap">
+            <table class="hisab-table" style="table-layout:fixed; width:100%;">
+              <thead>
+                <tr>
+                  <th style="width:25%;">Date</th>
+                  <th style="width:45%;">Bill No</th>
+                  <th style="width:30%; text-align:right;">Bill Amount</th>
+                </tr>
+              </thead>
+              <tbody id="hisabBillTbody"></tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="2">Total Bill</td>
+                  <td id="hisabSplitBillFooterTotal" style="text-align:right;">0</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="hisab-section-title" style="color:var(--lime);">2. Payment Table</div>
+          <div class="hisab-table-wrap">
+            <table class="hisab-table" style="table-layout:fixed; width:100%;">
+              <thead>
+                <tr>
+                  <th style="width:25%;">Date</th>
+                  <th style="width:45%;">Detail</th>
+                  <th style="width:30%; text-align:right;">Payment</th>
+                </tr>
+              </thead>
+              <tbody id="hisabPaymentTbody"></tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="2">Total Payment</td>
+                  <td id="hisabSplitPayFooterTotal" style="text-align:right;">0</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
         </div>
       </div>
       <div class="final-banner" id="stmtFinalBanner" style="display:none;">
         <span id="stmtFinalLabel">Final Balance</span>
-        <span id="stmtFinalVal" style="color:#f87171;">₹0</span>
+        <span id="stmtFinalVal" style="color:#f87171;">0</span>
       </div>
     </main>
   </div>
@@ -1533,7 +1577,7 @@
           <div class="amount-boxes" id="amountBoxesWrap"></div>
           <div class="live-sum-bar" style="margin-top: 6px;">
             <span>Total Amount</span>
-            <span id="liveSumText" style="color: var(--yellow); font-size: 16px;">₹0</span>
+            <span id="liveSumText" style="color: var(--yellow); font-size: 16px;">0</span>
           </div>
         </div>
 
@@ -1667,7 +1711,7 @@
           <input type="tel" class="text-input" id="custPhoneInput" placeholder="e.g. 98110xxxxx" />
         </div>
         <div>
-          <label class="form-label" for="custOpeningInput">Opening Balance (₹ Optional)</label>
+          <label class="form-label" for="custOpeningInput">Opening Balance (Optional)</label>
           <input type="number" inputmode="numeric" class="text-input" id="custOpeningInput" placeholder="0" />
         </div>
         <div>
@@ -1724,7 +1768,7 @@
           <input type="text" id="editEntryNote" class="text-input" />
         </div>
         <div>
-          <label class="form-label" for="editEntryAmount">Amount (₹)</label>
+          <label class="form-label" for="editEntryAmount">Amount</label>
           <input type="number" inputmode="numeric" id="editEntryAmount" class="text-input" />
         </div>
         <button type="button" class="icon-btn primary" id="saveEditedEntryBtn" style="justify-content:center; height:44px;">Save Changes</button>
@@ -1820,7 +1864,7 @@
 
       function formatINR(num) {
         const n = Math.round(Number(num) || 0);
-        return '₹' + n.toLocaleString('en-IN');
+        return n.toLocaleString('en-IN');
       }
 
       function uid() {
@@ -1870,6 +1914,7 @@
       let activePartyModalName = null;
       let stmtFromDate = '';
       let stmtToDate = '';
+      let hisabViewMode = 'ledger';
       let tempCustomerPhoto = '';
       let lastGeneratedJpegBlob = null;
       let lastGeneratedJpegName = 'statement.jpg';
@@ -2138,12 +2183,26 @@
           filtered = filtered.filter((e) => e.date <= stmtToDate);
         }
 
-        const bills = filtered.filter((e) => e.type === 'udhar').sort((a, b) => a.date.localeCompare(b.date));
-        const payments = filtered.filter((e) => e.type === 'jama').sort((a, b) => a.date.localeCompare(b.date));
-        const totalBill = bills.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-        const totalPayment = payments.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+        const sorted = [...filtered].sort((a, b) => a.date.localeCompare(b.date));
+        let running = openingBalance;
+        const ledger = sorted.map((e, idx) => {
+          const amt = Number(e.amount) || 0;
+          if (e.type === 'udhar') running += amt;
+          else running -= amt;
+          return {
+            ...e,
+            detailText: e.note || (e.type === 'udhar' ? ('Bill #' + (idx + 1)) : 'Payment'),
+            billAmt: e.type === 'udhar' ? amt : 0,
+            payAmt: e.type === 'jama' ? amt : 0,
+            runningBalance: running
+          };
+        });
+        const bills = ledger.filter((e) => e.type === 'udhar');
+        const payments = ledger.filter((e) => e.type === 'jama');
+        const totalBill = bills.reduce((sum, e) => sum + e.billAmt, 0);
+        const totalPayment = payments.reduce((sum, e) => sum + e.payAmt, 0);
         const finalBalance = openingBalance + totalBill - totalPayment;
-        return { allEntries, isCustom, openingBalance, bills, payments, totalBill, totalPayment, finalBalance };
+        return { allEntries, isCustom, openingBalance, ledger, bills, payments, totalBill, totalPayment, finalBalance };
       }
 
       function renderPartyModal(partyName) {
@@ -2181,48 +2240,98 @@
           finalBanner.style.display = 'none';
         }
 
-        document.getElementById('hisabTotalBill').textContent = formatINR(totalBill);
-        document.getElementById('hisabTotalPayment').textContent = formatINR(totalPayment);
+        const ledgerList = data.ledger;
+        const lastTxn = ledgerList.length ? ledgerList[ledgerList.length - 1] : null;
+        const prevTxn = ledgerList.length >= 2 ? ledgerList[ledgerList.length - 2] : null;
+        const lastBalanceVal = prevTxn ? prevTxn.runningBalance : openingBalance;
+        const lastBalDateText = prevTxn
+          ? `Date: ${formatDDMMYY(prevTxn.date)}`
+          : (stmtFromDate ? `Before ${formatDDMMYY(stmtFromDate)}` : 'Opening');
+
+        document.getElementById('hisabTotalBill').textContent = formatINR(lastBalanceVal);
+        document.getElementById('hisabLastBalDate').textContent = lastBalDateText;
+
+        const recentEl = document.getElementById('hisabTotalPayment');
+        const recentMetaEl = document.getElementById('hisabRecentMeta');
+        if (lastTxn) {
+          if (lastTxn.type === 'udhar') {
+            recentEl.style.color = 'var(--orange)';
+            recentEl.textContent = `+ ${formatINR(lastTxn.billAmt)}`;
+            recentMetaEl.textContent = `${formatDDMMYY(lastTxn.date)} • ${lastTxn.detailText}`;
+          } else {
+            recentEl.style.color = 'var(--lime)';
+            recentEl.textContent = `- ${formatINR(lastTxn.payAmt)}`;
+            recentMetaEl.textContent = `${formatDDMMYY(lastTxn.date)} • ${lastTxn.detailText || 'Payment'}`;
+          }
+        } else {
+          recentEl.style.color = 'var(--text-muted)';
+          recentEl.textContent = '-';
+          recentMetaEl.textContent = 'No transactions';
+        }
         document.getElementById('hisabBalanceVal').textContent = String(Math.round(finalBalance));
         document.getElementById('hisabBalanceStatus').textContent = finalBalance > 0 ? 'Baki Lena' : (finalBalance < 0 ? 'Advance Jama' : 'Settled');
 
-        const billTbody = document.getElementById('hisabBillTbody');
-        if (!bills.length) {
-          billTbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:16px;">No bills recorded yet.</td></tr>`;
+        const ledgerTbody = document.getElementById('hisabLedgerTbody');
+        if (!data.ledger.length) {
+          ledgerTbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:16px;">No transactions recorded yet.</td></tr>`;
         } else {
-          billTbody.innerHTML = bills.map((b, idx) => `
+          ledgerTbody.innerHTML = data.ledger.map((row) => `
             <tr>
-              <td><div class="hisab-cell-box date-box">${formatDDMMYY(b.date)}</div></td>
-              <td><div class="hisab-cell-box">${escapeHtml(b.note || ('Bill #' + (idx + 1)))}</div></td>
+              <td><div class="hisab-cell-box date-box">${formatDDMMYY(row.date)}</div></td>
+              <td><div class="hisab-cell-box">${escapeHtml(row.detailText)}</div></td>
+              <td><div class="hisab-cell-box amt-box-cell" style="color:var(--orange);">${row.billAmt ? formatINR(row.billAmt) : '-'}</div></td>
+              <td><div class="hisab-cell-box amt-box-cell" style="color:var(--lime);">${row.payAmt ? formatINR(row.payAmt) : '-'}</div></td>
               <td>
-                <div class="hisab-cell-box amt-box-cell">
-                  <span style="color:var(--orange);">${formatINR(b.amount)}</span>
-                  <button class="row-del-btn" data-del-entry="${escapeAttr(b.id)}" title="Delete">&times;</button>
+                <div class="hisab-cell-box amt-box-cell" style="color:var(--yellow);">
+                  <span>${formatINR(row.runningBalance)}</span>
+                  <button class="row-del-btn" data-del-entry="${escapeAttr(row.id)}" title="Edit / Remove">&times;</button>
                 </div>
               </td>
             </tr>
           `).join('');
         }
         document.getElementById('hisabBillFooterTotal').textContent = formatINR(totalBill);
+        document.getElementById('hisabPaymentFooterTotal').textContent = formatINR(totalPayment);
+        document.getElementById('hisabBalanceFooterTotal').textContent = formatINR(finalBalance);
+
+        // Also populate Split View (1. Bill Table & 2. Payment Table)
+        const billTbody = document.getElementById('hisabBillTbody');
+        billTbody.innerHTML = bills.length
+          ? bills.map((b, idx) => `
+              <tr>
+                <td><div class="hisab-cell-box date-box">${formatDDMMYY(b.date)}</div></td>
+                <td><div class="hisab-cell-box">${escapeHtml(b.note || ('Bill #' + (idx + 1)))}</div></td>
+                <td>
+                  <div class="hisab-cell-box amt-box-cell">
+                    <span style="color:var(--orange);">${formatINR(b.amount)}</span>
+                    <button class="row-del-btn" data-del-entry="${escapeAttr(b.id)}" title="Edit / Remove">&times;</button>
+                  </div>
+                </td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:14px;">No bills recorded yet.</td></tr>`;
+        document.getElementById('hisabSplitBillFooterTotal').textContent = formatINR(totalBill);
 
         const payTbody = document.getElementById('hisabPaymentTbody');
-        if (!payments.length) {
-          payTbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:16px;">No payments recorded yet.</td></tr>`;
-        } else {
-          payTbody.innerHTML = payments.map((p) => `
-            <tr>
-              <td><div class="hisab-cell-box date-box">${formatDDMMYY(p.date)}</div></td>
-              <td><div class="hisab-cell-box">${escapeHtml(p.note || 'Payment')}</div></td>
-              <td>
-                <div class="hisab-cell-box amt-box-cell">
-                  <span style="color:var(--lime);">${formatINR(p.amount)}</span>
-                  <button class="row-del-btn" data-del-entry="${escapeAttr(p.id)}" title="Delete">&times;</button>
-                </div>
-              </td>
-            </tr>
-          `).join('');
-        }
-        document.getElementById('hisabPaymentFooterTotal').textContent = formatINR(totalPayment);
+        payTbody.innerHTML = payments.length
+          ? payments.map((p) => `
+              <tr>
+                <td><div class="hisab-cell-box date-box">${formatDDMMYY(p.date)}</div></td>
+                <td><div class="hisab-cell-box">${escapeHtml(p.note || 'Payment')}</div></td>
+                <td>
+                  <div class="hisab-cell-box amt-box-cell">
+                    <span style="color:var(--lime);">${formatINR(p.amount)}</span>
+                    <button class="row-del-btn" data-del-entry="${escapeAttr(p.id)}" title="Edit / Remove">&times;</button>
+                  </div>
+                </td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:14px;">No payments recorded yet.</td></tr>`;
+        document.getElementById('hisabSplitPayFooterTotal').textContent = formatINR(totalPayment);
+
+        document.getElementById('hisabLedgerView').style.display = hisabViewMode === 'ledger' ? 'block' : 'none';
+        document.getElementById('hisabSplitView').style.display = hisabViewMode === 'split' ? 'flex' : 'none';
+        document.getElementById('toggleHisabViewBtn').textContent = hisabViewMode === 'ledger' ? 'View: 5-Col' : 'View: 2-Table';
 
         document.getElementById('appShell').classList.add('hidden');
         document.getElementById('hisabPage').classList.add('open');
@@ -2252,7 +2361,7 @@
         const wrap = document.getElementById('amountBoxesWrap');
         wrap.innerHTML = kpBoxes.map((val, i) => `
           <div class="amt-box ${i === kpActiveBox ? 'active' : ''}" data-select-box="${i}">
-            <span class="amt-box-val">₹${val || '0'}</span>
+            <span class="amt-box-val">${val || '0'}</span>
             ${kpBoxes.length > 1 ? `<button type="button" class="amt-box-rm" data-remove-box="${i}">&times;</button>` : ''}
           </div>
         `).join('');
@@ -2593,11 +2702,11 @@
       });
       function buildStatementCanvas(partyName, scale) {
         const data = getStatementData(partyName);
-        const width = 620 * scale;
+        const width = 680 * scale;
         const rowH = 34 * scale;
         const pad = 24 * scale;
-        const totalRows = Math.max(1, data.bills.length) + Math.max(1, data.payments.length);
-        const height = (340 + (data.isCustom && stmtFromDate ? 80 : 0) + totalRows * 34 + 120) * scale;
+        const totalRows = Math.max(1, data.ledger.length);
+        const height = (320 + (data.isCustom && stmtFromDate ? 60 : 0) + totalRows * 34 + 90) * scale;
 
         const canvas = document.createElement('canvas');
         canvas.width = width;
@@ -2714,8 +2823,55 @@
           y += 50 * scale;
         }
 
-        drawTable('1. BILL TABLE', 'BILL NO', 'BILL AMOUNT', data.bills, data.totalBill, '#ea580c');
-        drawTable('2. PAYMENT TABLE', 'DETAIL', 'PAYMENT', data.payments, data.totalPayment, '#16a34a');
+        ctx.fillStyle = '#111827';
+        ctx.font = `900 ${13 * scale}px Inter, sans-serif`;
+        ctx.fillText('KHATA LEDGER', pad, y);
+        y += 10 * scale;
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(pad, y, width - pad * 2, 30 * scale);
+        ctx.fillStyle = '#111827';
+        ctx.font = `900 ${11 * scale}px Inter, sans-serif`;
+        ctx.fillText('DATE', pad + 8 * scale, y + 20 * scale);
+        ctx.fillText('DETAIL', pad + 92 * scale, y + 20 * scale);
+        ctx.textAlign = 'right';
+        ctx.fillText('BILL', width - pad - 190 * scale, y + 20 * scale);
+        ctx.fillText('PAYMENT', width - pad - 96 * scale, y + 20 * scale);
+        ctx.fillText('BALANCE', width - pad - 8 * scale, y + 20 * scale);
+        ctx.textAlign = 'left';
+        y += 30 * scale;
+
+        const items = data.ledger.length ? data.ledger : [{ date: todayIso(), detailText: 'No entries', billAmt: 0, payAmt: 0, runningBalance: data.finalBalance }];
+        items.forEach((r, idx) => {
+          ctx.fillStyle = idx % 2 === 0 ? '#f9fafb' : '#ffffff';
+          ctx.fillRect(pad, y, width - pad * 2, rowH);
+          ctx.fillStyle = '#111827';
+          ctx.font = `700 ${11 * scale}px Inter, sans-serif`;
+          ctx.fillText(formatDDMMYY(r.date), pad + 8 * scale, y + 22 * scale);
+          ctx.fillText(String(r.detailText || '-').slice(0, 22), pad + 92 * scale, y + 22 * scale);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#ea580c';
+          ctx.fillText(r.billAmt ? formatINR(r.billAmt) : '-', width - pad - 190 * scale, y + 22 * scale);
+          ctx.fillStyle = '#16a34a';
+          ctx.fillText(r.payAmt ? formatINR(r.payAmt) : '-', width - pad - 96 * scale, y + 22 * scale);
+          ctx.fillStyle = '#111827';
+          ctx.fillText(formatINR(r.runningBalance), width - pad - 8 * scale, y + 22 * scale);
+          ctx.textAlign = 'left';
+          y += rowH;
+        });
+
+        ctx.fillStyle = '#1f2937';
+        ctx.fillRect(pad, y, width - pad * 2, 32 * scale);
+        ctx.fillStyle = '#fde047';
+        ctx.font = `900 ${12 * scale}px Inter, sans-serif`;
+        ctx.fillText('TOTAL', pad + 8 * scale, y + 21 * scale);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#fb923c';
+        ctx.fillText(formatINR(data.totalBill), width - pad - 190 * scale, y + 21 * scale);
+        ctx.fillStyle = '#a3e635';
+        ctx.fillText(formatINR(data.totalPayment), width - pad - 96 * scale, y + 21 * scale);
+        ctx.fillStyle = '#fde047';
+        ctx.fillText(formatINR(data.finalBalance), width - pad - 8 * scale, y + 21 * scale);
+        ctx.textAlign = 'left';
         return canvas;
       }
 
@@ -2739,6 +2895,128 @@
         } else {
           showToast('Use Download JPEG to send on WhatsApp');
         }
+      });
+
+      function buildPaymentCardCanvas(partyName) {
+        const data = getStatementData(partyName);
+        const ledgerList = data.ledger;
+        const lastTxn = ledgerList.length ? ledgerList[ledgerList.length - 1] : null;
+        const prevTxn = ledgerList.length >= 2 ? ledgerList[ledgerList.length - 2] : null;
+        const lastBal = prevTxn ? prevTxn.runningBalance : data.openingBalance;
+        const lastBalDateTxt = prevTxn
+          ? `Date: ${formatDDMMYY(prevTxn.date)}`
+          : (stmtFromDate ? `Before ${formatDDMMYY(stmtFromDate)}` : 'Opening');
+
+        const w = 960;
+        const h = 600;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+
+        // Dark slate background
+        ctx.fillStyle = '#1c1e26';
+        ctx.fillRect(0, 0, w, h);
+
+        // Outer border
+        ctx.strokeStyle = '#3d4357';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(20, 20, w - 40, h - 40);
+
+        // Header
+        ctx.fillStyle = '#fb923c';
+        ctx.font = '800 22px Inter, sans-serif';
+        ctx.fillText('PAYMENT SUMMARY CARD', 54, 72);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 40px Inter, sans-serif';
+        ctx.fillText(partyName, 54, 124);
+
+        ctx.fillStyle = '#9ca3af';
+        ctx.font = '700 22px Inter, sans-serif';
+        ctx.fillText(`Date: ${formatDDMMYYYY(todayIso())}  •  ${state.shopName}`, 54, 162);
+
+        // Two stat cards
+        const cardW = (w - 108 - 24) / 2;
+        // Left: Last Balance + Date
+        ctx.fillStyle = '#252834';
+        ctx.fillRect(54, 196, cardW, 152);
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(54, 196, cardW, 152);
+        ctx.fillStyle = '#9ca3af';
+        ctx.font = '800 20px Inter, sans-serif';
+        ctx.fillText('LAST BALANCE', 78, 236);
+        ctx.fillStyle = '#fb923c';
+        ctx.font = '900 40px Inter, sans-serif';
+        ctx.fillText(formatINR(lastBal), 78, 290);
+        ctx.fillStyle = '#d1d5db';
+        ctx.font = '700 20px Inter, sans-serif';
+        ctx.fillText(lastBalDateTxt, 78, 326);
+
+        // Right: Recent Transaction + Date & Bill No
+        const rx = 54 + cardW + 24;
+        ctx.fillStyle = '#252834';
+        ctx.fillRect(rx, 196, cardW, 152);
+        ctx.strokeStyle = '#a3e635';
+        ctx.strokeRect(rx, 196, cardW, 152);
+        ctx.fillStyle = '#9ca3af';
+        ctx.font = '800 20px Inter, sans-serif';
+        ctx.fillText('RECENT TRANSACTION', rx + 24, 236);
+        if (lastTxn) {
+          const isBill = lastTxn.type === 'udhar';
+          ctx.fillStyle = isBill ? '#fb923c' : '#a3e635';
+          ctx.font = '900 40px Inter, sans-serif';
+          ctx.fillText(isBill ? `+ ${formatINR(lastTxn.billAmt)}` : `- ${formatINR(lastTxn.payAmt)}`, rx + 24, 290);
+          ctx.fillStyle = '#d1d5db';
+          ctx.font = '700 20px Inter, sans-serif';
+          const metaTxt = `${formatDDMMYY(lastTxn.date)} • ${String(lastTxn.detailText || (isBill ? 'Bill' : 'Payment')).slice(0, 20)}`;
+          ctx.fillText(metaTxt, rx + 24, 326);
+        } else {
+          ctx.fillStyle = '#9ca3af';
+          ctx.font = '900 40px Inter, sans-serif';
+          ctx.fillText('-', rx + 24, 290);
+        }
+
+        // Yellow Final Balance Card
+        ctx.fillStyle = '#ffc107';
+        ctx.fillRect(54, 380, w - 108, 152);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(54, 380, w - 108, 152);
+
+        ctx.fillStyle = '#111111';
+        ctx.font = '900 42px Inter, sans-serif';
+        ctx.fillText('Balance', 86, 470);
+
+        ctx.font = '900 72px "Arial Black", Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(String(Math.round(data.finalBalance)), w - 86, 480);
+        ctx.textAlign = 'left';
+
+        return canvas;
+      }
+
+      document.getElementById('hisabCardWaBtn').addEventListener('click', () => {
+        if (!activePartyModalName) return;
+        const party = activePartyModalName;
+        const canvas = buildPaymentCardCanvas(party);
+        canvas.toBlob(async (blob) => {
+          if (!blob) return;
+          lastGeneratedJpegBlob = blob;
+          lastGeneratedJpegName = `${party.replace(/\s+/g, '_')}_Balance_${formatDDMMYY(todayIso())}.jpg`;
+          const file = new File([blob], lastGeneratedJpegName, { type: 'image/jpeg' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({ files: [file], title: `${party} Balance Card` });
+              return;
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+          }
+          document.getElementById('waJpegPreviewImg').src = URL.createObjectURL(blob);
+          openModal('waJpegModal');
+        }, 'image/jpeg', 0.96);
       });
 
       document.getElementById('downloadJpegBtn').addEventListener('click', () => {
@@ -2767,21 +3045,13 @@
           <div>Party: ${escapeHtml(activePartyModalName)}</div>
           <div>Date: ${periodTxt}</div>
           ${data.isCustom && stmtFromDate ? `<div>Opening Bal: ${formatINR(data.openingBalance)}</div>` : ''}
-          <div style="margin-top:6px; border-top:1px dashed #000; padding-top:4px;">1. BILLS</div>
+          <div style="margin-top:6px; border-top:1px dashed #000; padding-top:4px;">KHATA LEDGER</div>
           <table>
-            <thead><tr><th>Date</th><th>Bill</th><th>Amt</th></tr></thead>
+            <thead><tr><th>Date</th><th>Detail</th><th>Bill</th><th>Pay</th><th>Bal</th></tr></thead>
             <tbody>
-              ${(data.bills.length ? data.bills : []).map((b, i) => `<tr><td>${formatDDMMYY(b.date)}</td><td>${escapeHtml(b.note || ('#' + (i + 1)))}</td><td>${formatINR(b.amount)}</td></tr>`).join('') || '<tr><td colspan="3">No Bills</td></tr>'}
+              ${(data.ledger.length ? data.ledger : []).map((r) => `<tr><td>${formatDDMMYY(r.date)}</td><td>${escapeHtml(String(r.detailText).slice(0, 10))}</td><td>${r.billAmt ? r.billAmt : '-'}</td><td>${r.payAmt ? r.payAmt : '-'}</td><td>${r.runningBalance}</td></tr>`).join('') || '<tr><td colspan="5">No Entries</td></tr>'}
             </tbody>
-            <tfoot><tr><td colspan="2">Total Bill</td><td>${formatINR(data.totalBill)}</td></tr></tfoot>
-          </table>
-          <div style="margin-top:6px;">2. PAYMENTS</div>
-          <table>
-            <thead><tr><th>Date</th><th>Detail</th><th>Amt</th></tr></thead>
-            <tbody>
-              ${(data.payments.length ? data.payments : []).map((p) => `<tr><td>${formatDDMMYY(p.date)}</td><td>${escapeHtml(p.note || 'Pay')}</td><td>${formatINR(p.amount)}</td></tr>`).join('') || '<tr><td colspan="3">No Payments</td></tr>'}
-            </tbody>
-            <tfoot><tr><td colspan="2">Total Payment</td><td>${formatINR(data.totalPayment)}</td></tr></tfoot>
+            <tfoot><tr><td colspan="2">Total</td><td>${data.totalBill}</td><td>${data.totalPayment}</td><td>${data.finalBalance}</td></tr></tfoot>
           </table>
           <div style="border-top:2px solid #000; margin-top:6px; padding-top:6px; display:flex; justify-content:space-between; font-size:14px;">
             <span>FINAL BALANCE:</span>
@@ -2845,6 +3115,11 @@
       });
 
       // Custom Statement Date Range & Add Customer & Edit/Remove Handlers
+      document.getElementById('toggleHisabViewBtn').addEventListener('click', () => {
+        hisabViewMode = hisabViewMode === 'ledger' ? 'split' : 'ledger';
+        if (activePartyModalName) renderPartyModal(activePartyModalName);
+      });
+
       document.getElementById('toggleStmtBtn').addEventListener('click', () => {
         const bar = document.getElementById('customStmtBar');
         bar.style.display = bar.style.display === 'none' ? 'flex' : 'none';
